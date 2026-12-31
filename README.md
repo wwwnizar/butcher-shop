@@ -35,9 +35,25 @@ Production, sur un VPS Hostinger avec Docker (après avoir copié ou cloné le p
 docker compose up -d --build
 ```
 
-La boutique répond sur le port 8080 (variable `STORE_PORT`). L'admin n'écoute que sur `127.0.0.1:8081` : on y accède par un tunnel SSH (`ssh -L 8081:127.0.0.1:8081 utilisateur@vps`). Le serveur n'est pas exposé : les deux applications l'appellent via `/api`.
+La boutique est servie en HTTPS par Caddy, sur le domaine défini par `SITE_DOMAIN`. L'admin n'écoute que sur `127.0.0.1:8081` : on y accède par un tunnel SSH (`ssh -L 8081:127.0.0.1:8081 utilisateur@vps`). Le serveur n'est pas exposé : les deux applications l'appellent via `/api`.
 
 En développement, le build utilise le fichier `.npmrc` de votre profil Windows (ou celui indiqué par la variable `NPMRC_PATH`) : son jeton doit être valide. Après une modification de `server/src`, `docker compose restart server` peut être nécessaire sous Windows.
+
+### Déploiement automatique
+
+Le workflow [deploy.yml](.github/workflows/deploy.yml) s'exécute à chaque push sur `main` :
+
+1. **Vérification :** construction et démarrage de toute la pile, puis test de la boutique, de l'API, de l'admin et de la base.
+2. **Déploiement** (seulement si la vérification réussit) : connexion SSH au VPS et exécution de [deploy.sh](deploy/deploy.sh), puis test du site en ligne.
+
+Les pull requests sont vérifiées, mais pas déployées.
+
+| Réglage GitHub | Contenu |
+|---|---|
+| Secret `VPS_SSH_KEY` | Clé privée réservée au déploiement |
+| Variable `VPS_KNOWN_HOSTS` | Empreinte du serveur |
+| Variable `VPS_HOST` | Adresse IP du VPS |
+| Variable `SITE_DOMAIN` | Domaine de la boutique |
 
 ### Sans Docker
 

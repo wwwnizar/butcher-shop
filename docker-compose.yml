@@ -1,8 +1,9 @@
 # Production (Hostinger VPS)
 #
 # Qui parle à qui :
-#   navigateur -> store / admin (Nginx) -> /api -> server:3000 -> db:5432
-# Les services se joignent par leur nom. Seuls store et admin publient un port.
+#   navigateur -> caddy (80/443) -> store (Nginx) -> /api -> server:3000 -> db:5432
+#   tunnel SSH -> admin (Nginx) -> /api -> server:3000
+# Les services se joignent par leur nom.
 
 services:
   db:
@@ -44,9 +45,23 @@ services:
       context: ./store
       target: prod
     restart: unless-stopped
-    ports:
-      - "${STORE_PORT:-8080}:80"
     depends_on: [server]
+    networks: [frontend]
+
+  # Point d'entrée public : HTTPS automatique, puis renvoi vers la boutique
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [store]
     networks: [frontend]
 
   admin:
@@ -67,3 +82,5 @@ networks:
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
