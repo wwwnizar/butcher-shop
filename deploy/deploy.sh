@@ -71,7 +71,8 @@ else
   mv .env.next .env
   mv docker-compose.next.yml docker-compose.yml
 
-  if docker compose pull --quiet && start; then
+  # Only the public images: the app's own were built here just before.
+  if docker compose pull --quiet db proxy && start; then
     # The .previous files are from an older version of this script.
     rm -f docker-compose.rollback.yml .env.rollback docker-compose.previous.yml .env.previous
     # Remove this app's old images, keeping a week of them.

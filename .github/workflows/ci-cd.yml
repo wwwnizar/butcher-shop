@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE_PREFIX: ghcr.io/${{ github.repository }}/app
+  IMAGE_PREFIX: butcher-shop
   IMAGE_TAG: ${{ github.sha }}
 
 jobs:
@@ -95,9 +95,6 @@ jobs:
     name: Build and test images
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: write
     env:
       COMPOSE_FILE: docker-compose.yml:docker-compose.build.yml
       # Throwaway values: this copy of the app only lives during the test.
@@ -122,24 +119,12 @@ jobs:
         if: failure()
         run: docker compose logs --tail 100
 
-      - name: Push the images
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          # One at a time: pushing them together is denied while a package is still new.
-          for app in store admin server migrate; do
-            docker compose push --quiet "$app"
-          done
-
   deploy:
     name: Deploy to Hostinger
     needs: [check, test, images]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: read
+    timeout-minutes: 20
     environment:
       name: production
       url: https://${{ vars.STORE_DOMAIN }}
@@ -168,9 +153,16 @@ jobs:
             ServerAliveInterval 15
           CONFIG
 
+      # The images are built on the VPS itself, so no image registry is involved.
+      - name: Build the images on the VPS
+        run: |
+          src=/docker/butcher-shop/src
+          ssh vps "rm -rf $src && mkdir -p $src"
+          git archive HEAD store admin server docker-compose.yml docker-compose.build.yml | ssh vps "tar -x -C $src"
+          # The domains and password are placeholders: Compose wants them set, the build does not use them.
+          ssh vps "cd $src && IMAGE_PREFIX='$IMAGE_PREFIX' IMAGE_TAG='$IMAGE_TAG' STORE_DOMAIN=unused ADMIN_DOMAIN=unused POSTGRES_PASSWORD=unused docker compose -f docker-compose.yml -f docker-compose.build.yml --profile migrate build --quiet"
+
       - name: Deploy
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           app=/docker/butcher-shop
           ssh vps "mkdir -p $app"
@@ -178,10 +170,6 @@ jobs:
           scp docker-compose.yml "vps:$app/docker-compose.$IMAGE_TAG.yml"
           scp deploy/deploy.sh "vps:$app/deploy.$IMAGE_TAG.sh"
           ssh vps "mv $app/deploy.$IMAGE_TAG.sh $app/deploy.sh"
-
-          # Lets the VPS download the images. The token expires when this job ends.
-          echo "$GITHUB_TOKEN" | ssh vps "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin"
-          trap 'ssh vps "docker logout ghcr.io"' EXIT
 
           ssh vps "IMAGE_PREFIX='$IMAGE_PREFIX' IMAGE_TAG='$IMAGE_TAG' STORE_DOMAIN='$STORE_DOMAIN' ADMIN_DOMAIN='$ADMIN_DOMAIN' bash $app/deploy.sh"
 
