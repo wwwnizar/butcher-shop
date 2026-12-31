@@ -1,76 +1,76 @@
-# T11: أوردرات العميل
+# T11 : Commandes du client
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Store |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [product.md](../product.md) (الأوردرات) |
-| **محتاجة قبلها** | [T10](T10-checkout.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Store |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [product.md](../product.md) (commandes) |
+| **Dépend de** | [T10](T10-checkout.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-العميل يشوف كل أوردراته وحالة كل واحد، والوزن الفعلي والإجمالي النهائي بعد التقطيع، ويلغي الأوردر قبل ما التجهيز يبدأ.
+Le client voit toutes ses commandes et le statut de chacune, le poids réel et le total final après la découpe, et annule la commande avant le début de la préparation.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- قايمة الأوردرات، وتفاصيل كاملة في صفحة الأوردر.
-- إلغاء الأوردر وهو `new`، ورجوع المخزون.
+- La liste des commandes, et le détail complet sur la page de la commande.
+- L'annulation d'une commande `new`, avec retour du stock.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- تعديل أوردر بعد التأكيد: يلغي ويطلب من جديد.
-- رسايل بتغيير الحالة: محتاجة خدمة خارجية، والمحل بيكلم العميل.
+- Modifier une commande après confirmation : on annule et on recommande.
+- Messages à chaque changement de statut : nécessitent un service externe, et le magasin appelle le client.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** بعد التأكيد، العميل مالوش طريقة يرجع للأوردر أو يعرف وصل لفين.
+**Le problème :** après confirmation, le client ne peut ni revenir à sa commande ni savoir où elle en est.
 
-**ليه دي مشكلة؟** هيكلم المحل يسأل عن كل حاجة. والإجمالي بيتغير بعد الوزن، فلو ما شافهوش قبل الاستلام هيتفاجئ بمبلغ مختلف على الباب. ولو طلب بالغلط، اللحمة هتفضل محجوزة ومحدش غيره يقدر يشتريها.
+**Pourquoi c'est un problème :** il appellera le magasin pour tout. Le total change après la pesée : s'il ne le voit pas avant la réception, il découvrira un autre montant à sa porte. Et s'il a commandé par erreur, la viande reste réservée et personne d'autre ne peut l'acheter.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ service:** `listMyOrders` و`cancelOrder` في `orders.service.ts`. الإلغاء بيغير الحالة بشرط، وبعدها يرجع المخزون في نفس الـ transaction. والأدمن هيستخدم نفس الدالة في T12.
-2. **الـ routes:** `GET /api/orders` و`POST /api/orders/:id/cancel`.
-3. **الـ containers:** `OrdersPage`، وتوسيع `OrderPage` بالحالة والأوزان والإلغاء.
-4. **الـ components:** `components/orders` فيه `OrderCard` و`OrderStatus` و`OrderItems`.
+1. **Service :** `listMyOrders` et `cancelOrder` dans `orders.service.ts`. L'annulation change le statut sous condition, puis rend le stock dans la même transaction. L'administrateur utilisera la même fonction dans T12.
+2. **Routes :** `GET /api/orders` et `POST /api/orders/:id/cancel`.
+3. **Containers :** `OrdersPage`, et `OrderPage` enrichie du statut, des poids et de l'annulation.
+4. **Components :** `components/orders` avec `OrderCard`, `OrderStatus` et `OrderItems`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| العميل يلغي لحد امتى؟ | وهو `new` بس، قبل ما اللحمة تتقطع | اتعتمدت (2026-12-29) |
+| Jusqu'à quand le client peut-il annuler ? | Tant que la commande est `new`, avant la découpe | Validé (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **الكمية اللي بترجع = الوزن الفعلي لو متسجل، وإلا المطلوب:** ده اللي اتخصم فعلًا.
-- **الصفحة بتتحدث لما العميل يرجع للتاب:** كفاية لمتابعة أوردر، من غير طلبات مستمرة.
-- **القايمة بالصفحات:** 20 أوردر كل مرة، والأحدث الأول.
+- **Quantité rendue = poids réel s'il est saisi, sinon le poids demandé :** c'est ce qui a réellement été déduit.
+- **La page se met à jour quand le client revient sur l'onglet :** suffisant pour suivre une commande, sans requêtes continues.
+- **Liste paginée :** 20 commandes à la fois, les plus récentes d'abord.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] العميل بيشوف أوردراته هو بس، وقايمة وتفاصيل وإلغاء أوردر حد تاني كلها مقفولة عليه.
-- [x] إلغاء أوردر `new` بيرجع نفس الكمية لكل صنف، وبيسجل حركة `order_cancelled`.
-- [x] إلغاء نفس الأوردر مرتين في نفس اللحظة بيرجع المخزون مرة واحدة.
-- [x] الإلغاء في `preparing` أو بعدها بيترفض من الـ API برسالة مفهومة، والصفحة بتتحدث بالحالة الجديدة.
-- [x] قبل الوزن مكتوب «تقريبي». وبعد وزن كل الأصناف بيظهر الوزن المطلوب والفعلي والإجمالي النهائي.
-- [x] أسماء الحالات بالعربي ومفهومة، والحالة مش باللون بس.
-- [x] الإلغاء بيطلب تأكيد الأول.
-- [x] عميل من غير أوردرات، والتحميل، والخطأ، والمقاسات 360 و390 و768 و1280.
+- [x] Le client ne voit que ses commandes ; liste, détail et annulation de la commande d'autrui lui sont fermés.
+- [x] Annuler une commande `new` rend la même quantité pour chaque produit et enregistre un mouvement `order_cancelled`.
+- [x] Deux annulations simultanées de la même commande ne rendent le stock qu'une fois.
+- [x] L'annulation en `preparing` ou après est refusée par l'API avec un message compréhensible, et la page affiche le nouveau statut.
+- [x] Avant la pesée, il est écrit « approximatif ». Après pesée de toutes les lignes, on voit le poids demandé, le poids réel et le total final.
+- [x] Les noms des statuts sont en français et compréhensibles, et le statut ne repose pas sur la couleur seule.
+- [x] L'annulation demande d'abord une confirmation.
+- [x] Client sans commandes, chargement, erreur, et tailles 360, 390, 768 et 1280.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صفحة «أوردراتي» بتفتح لحساب عميل على المتجر اللايف وبتعرض الحالة الفاضية.
+- [ ] La page « Mes commandes » s'ouvre pour un compte client sur la boutique en ligne et affiche l'état vide.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

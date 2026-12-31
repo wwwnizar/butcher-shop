@@ -1,47 +1,47 @@
-# T18: الدفع الأونلاين
+# T18 : Paiement en ligne
 
 | | |
 | --- | --- |
-| **الحالة** | To Do |
-| **الجزء** | Backend / Store / Admin |
-| **الـ branch** | `t18-payment` |
-| **المواصفات** | [product.md](../product.md#التوصيل-والدفع) |
-| **محتاجة قبلها** | T17 |
+| **Statut** | To Do |
+| **Partie** | Backend / Store / Admin |
+| **Branche** | `t18-payment` |
+| **Spécifications** | [product.md](../product.md#livraison-et-paiement) |
+| **Dépend de** | T17 |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-العميل يقدر يدفع أوردره أونلاين. التفاصيل والخطوات تتكتب بعد إجابة أسئلة البيزنس.
+Le client peut payer sa commande en ligne, en euros. Les détails et les étapes seront écrits après les réponses aux questions métier.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الدفع حاليًا كاش عند الاستلام بس.
+**Le problème :** aujourd'hui, le paiement se fait uniquement en espèces à la livraison.
 
-**ليه دي مشكلة؟** صاحب المشروع عايز العميل يقدر يدفع من الموقع. حاليًا [product.md](../product.md#التوصيل-والدفع) حاطط الدفع الأونلاين بره النطاق.
+**Pourquoi c'est un problème :** le propriétaire du projet veut que le client puisse payer depuis le site. Actuellement, [product.md](../product.md#livraison-et-paiement) place le paiement en ligne hors du périmètre.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-تتكتب بعد الإجابات.
+À écrire après les réponses.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| شركة الدفع؟ | شركة مصرية زي Paymob، لأن التحصيل بالجنيه. لازم يبقى في حساب تاجر | Stripe (2026-12-31). محتاج حساب لشركة مسجلة في بلد Stripe بيدعمه، ومصر مش منهم حسب المصادر |
-| الكاش يفضل موجود؟ | أيوه، والدفع الأونلاين اختيار تاني | مستني |
-| العميل يدفع إمتى؟ الإجمالي النهائي بيتحدد بعد الوزن | لينك دفع بالمبلغ النهائي بعد ما الأدمن يسجل الوزن الفعلي | مستني |
-| أنهي وسايل دفع؟ | الكروت والمحافظ الإلكترونية | مستني |
+| Quel prestataire de paiement ? | Stripe, avec un compte marchand | Stripe (2026-12-31). Le propriétaire du projet est en France (2026-12-31), un pays pris en charge par Stripe |
+| Les espèces restent-elles possibles ? | Oui, le paiement en ligne est une seconde option | En attente |
+| Quand le client paie-t-il ? Le total final est fixé après la pesée | Un lien de paiement du montant final, après la saisie du poids réel par l'administrateur | En attente |
+| Quels moyens de paiement ? | Cartes et portefeuilles électroniques | En attente |
 
-## القرارات التقنية
+## Décisions techniques
 
-- **بيانات الكارت:** ما تعديش على السيرفر بتاعنا. الدفع في صفحة شركة الدفع.
-- **مفاتيح الشركة:** في إعدادات السيرفر على الـ VPS، مش في الكود. الريبو public.
+- **Données de carte :** elles ne passent pas par notre serveur. Le paiement se fait sur la page du prestataire.
+- **Clés du prestataire :** dans la configuration du serveur sur le VPS, pas dans le code. Le dépôt est public.
 
-## شروط القبول
+## Critères d'acceptation
 
-تتكتب بعد الإجابات.
+À écrire après les réponses.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-31 | To Do | التاسك اتفتحت ومستنية إجابات البيزنس |
+| 2026-12-31 | To Do | Tâche ouverte, en attente des réponses métier |

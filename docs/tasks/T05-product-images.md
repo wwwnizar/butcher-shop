@@ -1,76 +1,76 @@
-# T05: صور الأصناف
+# T05 : Images des produits
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Admin + Infra |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [architecture.md](../architecture.md) (قرار 10)، و[database.md](../database.md) (`products.image_url`) |
-| **محتاجة قبلها** | [T03](T03-admin-catalog.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Admin + Infra |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [architecture.md](../architecture.md) (décision 10), [database.md](../database.md) (`products.image_url`) |
+| **Dépend de** | [T03](T03-admin-catalog.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-صاحب الجزارة يصور الصنف بالموبايل ويرفع الصورة من الأدمن، فتظهر مصغرة وسريعة.
+Le boucher photographie le produit avec son mobile et envoie l'image depuis l'admin ; elle s'affiche réduite et rapide.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- رفع صورة لكل صنف، وتغييرها، ومسحها.
-- تصغير الصورة وحفظها في volume، وعرضها من `/api/images`.
+- Envoyer, remplacer et supprimer une image par produit.
+- Réduire l'image, l'enregistrer dans un volume et la servir depuis `/api/images`.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- أكتر من صورة للصنف، والقص: صورة واحدة كفاية لأول نسخة.
-- عرض الصور في المتجر: في [T06](T06-store-catalog.md).
+- Plusieurs images par produit et le recadrage : une image suffit pour la première version.
+- L'affichage des images dans la boutique : dans [T06](T06-store-catalog.md).
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** مفيش مكان للصور، والأصناف هتظهر أسماء وأسعار بس.
+**Le problème :** il n'y a pas de place pour les images, les produits n'affichent que noms et prix.
 
-**ليه دي مشكلة؟** العميل بيشتري لحمة مش شايفها، والصورة أهم حاجة تطمنه. ولو اترفعت بحجمها الأصلي، حوالي 5 ميجا للصورة، الصفحة هتبقى بطيئة ومكلفة على باقة الموبايل.
+**Pourquoi c'est un problème :** le client achète une viande qu'il ne voit pas, et l'image est ce qui le rassure le plus. Envoyée à sa taille d'origine, environ 5 Mo, la page serait lente et coûteuse sur un forfait mobile.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ volume:** `product_images` على السيرفر في `docker-compose.yml` و`docker-compose.dev.yml`، والفولدر معمول بصلاحية `node` في `server/Dockerfile`.
-2. **تخزين الملفات:** `repositories/images.repository.ts` بيكتب ويمسح الملفات.
-3. **الـ service:** في `products.service.ts`: التأكد إنها صورة فعلًا، والتصغير، والحفظ، وتحديث الصنف، وبعدها مسح القديمة.
-4. **الـ routes:** `PUT` و`DELETE` على `/api/admin/products/:id/image`، و`GET /api/images/:file` للكل.
-5. **nginx:** حد حجم الطلب في `admin/nginx.conf` يبقى 10 ميجا، لأن الافتراضي 1 ميجا وهيرفض صور الموبايل.
-6. **الأدمن:** `components/products/ImageUploader` في `ProductFormPage` بمعاينة وحالة رفع.
+1. **Volume :** `product_images` sur le serveur dans `docker-compose.yml` et `docker-compose.dev.yml`, dossier créé avec les droits `node` dans `server/Dockerfile`.
+2. **Stockage des fichiers :** `repositories/images.repository.ts` écrit et supprime les fichiers.
+3. **Service :** dans `products.service.ts` : vérifier que c'est bien une image, réduire, enregistrer, mettre à jour le produit, puis supprimer l'ancienne.
+4. **Routes :** `PUT` et `DELETE` sur `/api/admin/products/:id/image`, et `GET /api/images/:file` pour tous.
+5. **nginx :** limite de taille de requête à 10 Mo dans `admin/nginx.conf`, car la valeur par défaut de 1 Mo refuserait les photos de mobile.
+6. **Admin :** `components/products/ImageUploader` dans `ProductFormPage`, avec aperçu et état d'envoi.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-مفيش.
+Aucune.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **مكتبة `sharp`:** اتجربت في `node:24-alpine` بمستخدم `node` وعلى volume: التصغير لـ WebP شغال، والملف اللي مش صورة بيترفض، وبيانات الموقع الجغرافي بتتشال من الصورة.
-- **النسخة المحفوظة:** WebP بعرض 1200 بكسل بحد أقصى، والأصل ما بيتحفظش.
-- **الملف بيتبعت كـ body مباشر:** `express.raw` كفاية لصورة واحدة، من غير مكتبة multipart.
-- **الصيغ المقبولة:** JPEG وPNG وWebP. نسخة `sharp` الجاهزة ما بتقراش HEIC، فاختيار الملف بيطلب الصيغ دي بس.
-- **اسم الملف عشوائي وما بيتكررش:** فالمتصفح يقدر يخزنه للأبد، وتغيير الصورة بيظهر على طول.
+- **Bibliothèque `sharp` :** testée dans `node:24-alpine` avec l'utilisateur `node` sur un volume : la réduction en WebP fonctionne, un fichier qui n'est pas une image est refusé, et les données de géolocalisation sont retirées de l'image.
+- **Version conservée :** WebP de 1200 pixels de large au maximum ; l'original n'est pas conservé.
+- **Fichier envoyé directement comme body :** `express.raw` suffit pour une image, sans bibliothèque multipart.
+- **Formats acceptés :** JPEG, PNG et WebP. La version précompilée de `sharp` ne lit pas le HEIC, le sélecteur de fichier ne demande donc que ces formats.
+- **Nom de fichier aléatoire et unique :** le navigateur peut le mettre en cache indéfiniment, et un changement d'image apparaît tout de suite.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] صورة JPEG حجمها 8 ميجا بتترفع من ورا nginx، وبتتحفظ أصغر من 500 كيلو بايت وفي اتجاهها الصح.
-- [x] الصورة المحفوظة ما فيهاش بيانات موقع جغرافي.
-- [x] ملف أكبر من 10 ميجا، أو نص امتداده `.jpg`، بيترفض برسالة مفهومة، والصورة القديمة بتفضل.
-- [x] تغيير الصورة أو مسحها بيمسح الملف القديم من الـ volume.
-- [x] الصورة بتفضل موجودة بعد نشر نسخة جديدة وإعادة تشغيل السيرفر.
-- [x] محاولة قراءة ملف بره الفولدر بـ `../` بترجع 404.
-- [x] الرفع من غير أدمن بيرد 401 أو 403.
-- [x] الصفحة سليمة على 360 و390 و768 و1280، والرفع ظاهر إنه شغال وما بيتبعتش مرتين.
+- [x] Une image JPEG de 8 Mo s'envoie derrière nginx et s'enregistre sous 500 Ko, dans la bonne orientation.
+- [x] L'image enregistrée ne contient aucune donnée de géolocalisation.
+- [x] Un fichier de plus de 10 Mo, ou un texte avec l'extension `.jpg`, est refusé avec un message compréhensible et l'ancienne image reste.
+- [x] Remplacer ou supprimer l'image supprime l'ancien fichier du volume.
+- [x] L'image reste après le déploiement d'une nouvelle version et le redémarrage du serveur.
+- [x] Une tentative de lire un fichier hors du dossier avec `../` renvoie 404.
+- [x] Un envoi sans administrateur répond 401 ou 403.
+- [x] Page correcte à 360, 390, 768 et 1280 ; l'envoi est visible en cours et ne part pas deux fois.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صاحب المشروع رفع صورة من موبايله على الأدمن اللايف وظهرت. لو الموبايل iPhone، الصورة من الكاميرا اتقبلت.
+- [ ] Le propriétaire du projet a envoyé une photo depuis son mobile sur l'admin en ligne et elle s'affiche. Sur iPhone, la photo de l'appareil est acceptée.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

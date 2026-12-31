@@ -1,93 +1,93 @@
-# T01: أساس السيرفر بـ Prisma وجداول الكتالوج
+# T01 : Socle serveur avec Prisma et tables du catalogue
 
 | | |
 | --- | --- |
-| **الحالة** | Published |
-| **الجزء** | Backend + Infra |
-| **الـ branch** | `t01-database-catalog` |
-| **المواصفات** | [backend.md](../backend.md)، و[database.md](../database.md)، و[architecture.md](../architecture.md) (قرار 5 و6 و7) |
-| **محتاجة قبلها** | مفيش |
+| **Statut** | Published |
+| **Partie** | Backend + Infra |
+| **Branche** | `t01-database-catalog` |
+| **Spécifications** | [backend.md](../backend.md), [database.md](../database.md) et [architecture.md](../architecture.md) (décisions 5, 6 et 7) |
+| **Dépend de** | Rien |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-السيرفر يبقى متقسم 4 طبقات وبيكلم PostgreSQL عن طريق Prisma، وكل نشر يحدث قاعدة البيانات لوحده. وأول جداول تنزل على الـ production هي جداول الكتالوج.
+Le serveur est divisé en 4 couches et parle à PostgreSQL via Prisma, et chaque déploiement met la base à jour tout seul. Les premières tables en production sont celles du catalogue.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- إعداد Prisma 8 وهيكل الطبقات في `server/src`.
-- جداول `categories` و`variants` و`products` بالقيود بتاعتها.
-- خطوة الـ migrations في النشر، من غير ما تكسر الـ rollback.
-- اختبارات على PostgreSQL حقيقي، محليًا وفي GitHub Actions.
+- Configuration de Prisma 8 et structure en couches dans `server/src`.
+- Tables `categories`, `variants` et `products` avec leurs contraintes.
+- Étape de migrations dans le déploiement, sans casser le rollback.
+- Tests sur un vrai PostgreSQL, en local et dans GitHub Actions.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- باقي الجداول: كل جدول بيتعمل مع الـ feature بتاعته، لأن أسئلة الدخول والأوردرات المفتوحة ممكن تغير شكلها.
-- API الكتالوج والشاشات والبيانات: محتاجين الأساس ده الأول.
+- Les autres tables : chacune est créée avec sa fonctionnalité, car les questions ouvertes sur la connexion et les commandes peuvent changer leur forme.
+- L'API du catalogue, les écrans et les données : ils ont besoin de ce socle d'abord.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** قاعدة البيانات شغالة على الـ production بس فاضية، ومفيش طريقة نغير بيها شكلها مع النشر. والسيرفر كله ملفين من غير هيكل.
+**Le problème :** la base de données tourne en production mais elle est vide, et rien ne permet de changer son schéma avec le déploiement. Le serveur se résume à deux fichiers sans structure.
 
-**ليه دي مشكلة؟** كل feature جاية، من عرض اللحمة لحد الأوردرات، محتاجة جداول تتخزن فيها. ومن غير migrations هنعدل القاعدة بالإيد على السيرفر، فتختلف عن الكود وممكن تضيع بيانات. ومن غير طبقات من الأول، قواعد البيزنس هتتبعتر ويبقى صعب نراجعها أو نختبرها.
+**Pourquoi c'est un problème :** chaque fonctionnalité à venir, de l'affichage de la viande aux commandes, a besoin de tables. Sans migrations, on modifierait la base à la main sur le serveur : elle divergerait du code et des données pourraient être perdues. Sans couches dès le départ, les règles métier se disperseraient et seraient difficiles à relire ou tester.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **Prisma:** تركيب Prisma 8 بإصدار متثبت، و`prisma.config.ts`، واستخدام `DATABASE_URL` بدل متغيرات `PG*` في ملفات الـ compose و`.env.example`.
-2. **طبقة الـ data:** الجداول الثلاثة بقيودها في `src/data/contract.prisma`، والـ client في `src/data/db.ts` بدل `src/db.ts`.
-3. **أول migration:** توليدها باسم `catalog`، ومراجعة الـ SQL على [الـ ERD](../database.md).
-4. **الطبقات:** نقل `/api/health` ليبقى أول مثال ماشي على `routes` ثم `services` ثم `repositories`، بنفس الرد الحالي. و`index.ts` يقفل السيرفر والاتصال بالقاعدة بهدوء مع `SIGTERM`.
-5. **الـ image بتاعة `migrate`:** target جديد في `server/Dockerfile` فيه أدوات Prisma، وservice في `docker-compose.yml` ما بتشتغلش غير لما تتطلب. الـ image بتاعة السيرفر تفضل من غيرها. في `docker-compose.build.yml` كل service لها `target` صريح، و`migrate` لها نفس الـ `label` عشان النسخ القديمة تتمسح.
-6. **النشر:** `deploy.sh` يشغل `migrate` قبل النسخة الجديدة. لو فشلت، يرجع `.env` و`docker-compose.yml` القدام قبل ما يقف، عشان النشر اللي بعده ما يعتبرش النسخة الفاشلة هي «السابقة». والـ rollback ما بيشغلش migrations.
-7. **التطوير:** `docker-compose.dev.yml` يطبق الـ migrations قبل ما يشغل السيرفر.
-8. **الاختبارات:** `npm test` بـ `node:test` على قاعدة مؤقتة.
-9. **GitHub Actions:** job للاختبارات مع PostgreSQL 19، وبناء ورفع الـ image بتاعة `migrate`. الأوامر العادية بتتجاهل الـ service دي، فلازم تتذكر بالاسم. وتجربة الـ images تشغل الـ migrations وتتأكد إن الجداول موجودة، لأن `/api/health` بينجح حتى لو القاعدة فاضية. النشر ما يبدأش غير لما الكل ينجح.
-10. **التوثيق:** أوامر الاختبار والـ migrations في README المشروع.
+1. **Prisma :** installer Prisma 8 en version figée, `prisma.config.ts`, et utiliser `DATABASE_URL` à la place des variables `PG*` dans les fichiers compose et `.env.example`.
+2. **Couche data :** les trois tables et leurs contraintes dans `src/data/contract.prisma`, et le client dans `src/data/db.ts` à la place de `src/db.ts`.
+3. **Première migration :** la générer sous le nom `catalog` et comparer le SQL à l'[ERD](../database.md).
+4. **Couches :** faire de `/api/health` le premier exemple passant par `routes`, `services` puis `repositories`, avec la même réponse qu'aujourd'hui. `index.ts` ferme proprement le serveur et la connexion à la base sur `SIGTERM`.
+5. **L'image `migrate` :** un nouveau target dans `server/Dockerfile` contenant les outils Prisma, et un service dans `docker-compose.yml` qui ne tourne que sur demande. L'image du serveur reste sans eux. Dans `docker-compose.build.yml`, chaque service a un `target` explicite, et `migrate` porte le même `label` pour que les anciennes versions soient supprimées.
+6. **Déploiement :** `deploy.sh` lance `migrate` avant la nouvelle version. En cas d'échec, il restaure les anciens `.env` et `docker-compose.yml` avant de s'arrêter, pour que le déploiement suivant ne prenne pas la version ratée pour la « précédente ». Le rollback ne lance pas de migrations.
+7. **Développement :** `docker-compose.dev.yml` applique les migrations avant de démarrer le serveur.
+8. **Tests :** `npm test` avec `node:test` sur une base temporaire.
+9. **GitHub Actions :** un job de tests avec PostgreSQL 19, et la construction et publication de l'image `migrate`. Les commandes habituelles ignorent ce service, il faut donc le nommer. L'essai des images lance les migrations et vérifie que les tables existent, car `/api/health` réussit même sur une base vide. Le déploiement ne commence que si tout réussit.
+10. **Documentation :** les commandes de test et de migration dans le README du projet.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-مفيش. شكل الكتالوج اتحدد: كاتيجوري + فاريشن = صنف، بسعر ومخزون لوحده.
+Aucune. La forme du catalogue est fixée : catégorie + variante = produit, avec son prix et son stock.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **الـ migrations في image منفصلة:** أدوات Prisma حوالي 400 ميجا، ومش محتاجينها جوه السيرفر.
-- **`/api/health` بيفضل بنفس الرد:** الـ health check و`smoke-test.sh` معتمدين عليه.
-- **تجربة النشر قبل المرج:** `deploy.sh` بيسحب الـ images من registry، فبنجربه محليًا بـ registry مؤقت، وفي فولدر واسم مشروع Docker منفصلين.
-- **الاختبارات على قاعدة مؤقتة:** بيانات التطوير ما تتمسحش.
-- **الـ migrations بتتشغل قبل تبديل ملفات النسخة الشغالة:** `.env.rollback` و`docker-compose.rollback.yml` فيهم آخر نسخة اشتغلت فعلًا، وبيتمسحوا بعد ما الجديدة تنجح. فالنشر اللي يتقطع في النص ما يخليش الـ rollback يرجع لنسخة ما اشتغلتش.
-- **نشرين ما يشتغلوش مع بعض:** `deploy.sh` بياخد قفل بـ `flock`.
-- **GitHub Actions بيحدث قاعدة من النسخة المنشورة للجديدة:** القاعدة الفاضية ما بتكشفش إن الـ migrations اتفرعت ومش هتكمل على اللي على الـ production.
-- **الـ image بتاعة `migrate` بتتمسح من السيرفر بعد كل تشغيل:** حجمها كبير وبنحتاجها مرة واحدة في كل نشر.
-- **`index.ts` بيستورد `data/db.ts` مباشرة:** عشان يقفل الاتصال مع `SIGTERM` بس. هو تشغيل وقفل، مش طبقة من الأربعة، وما بيعملش استعلامات.
-- **خرج الـ migrations في `migrate.log` على السيرفر بس:** الـ logs بتاعة GitHub Actions مفتوحة للكل.
-- **GitHub Actions بيشغل `prisma db verify` بعد الـ migrations:** بيفشل لو الجداول مش مطابقة للي الكود متوقعه، وده أدق من فحص وجودها بس.
+- **Les migrations dans une image séparée :** les outils Prisma pèsent environ 400 Mo et ne sont pas nécessaires dans le serveur.
+- **`/api/health` garde la même réponse :** le health check et `smoke-test.sh` en dépendent.
+- **Essai du déploiement avant le merge :** `deploy.sh` tire les images d'un registry ; on l'essaie en local avec un registry temporaire, dans un dossier et sous un nom de projet Docker séparés.
+- **Tests sur une base temporaire :** les données de développement ne sont pas effacées.
+- **Les migrations s'exécutent avant le remplacement des fichiers de la version en service :** `.env.rollback` et `docker-compose.rollback.yml` contiennent la dernière version qui a réellement fonctionné et sont supprimés après la réussite de la nouvelle. Un déploiement interrompu ne fait donc pas revenir le rollback à une version qui n'a jamais tourné.
+- **Deux déploiements ne tournent pas en même temps :** `deploy.sh` prend un verrou avec `flock`.
+- **GitHub Actions met à jour une base de la version déployée vers la nouvelle :** une base vide ne révèle pas que les migrations ont divergé et ne s'appliqueront pas sur celle de production.
+- **L'image `migrate` est supprimée du serveur après chaque exécution :** elle est volumineuse et ne sert qu'une fois par déploiement.
+- **`index.ts` importe `data/db.ts` directement :** uniquement pour fermer la connexion sur `SIGTERM`. C'est le démarrage et l'arrêt, pas une des quatre couches, et il ne fait aucune requête.
+- **La sortie des migrations va seulement dans `migrate.log` sur le serveur :** les logs de GitHub Actions sont publics.
+- **GitHub Actions lance `prisma db verify` après les migrations :** il échoue si les tables ne correspondent pas à ce qu'attend le code, ce qui est plus précis qu'un simple test d'existence.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] على قاعدة فاضية، الـ migrations بتعمل الجداول الثلاثة والسيرفر بيرد `ok`.
-- [x] تشغيل الـ migrations تاني ما بيغيرش حاجة، والبيانات بتفضل زي ما هي.
-- [x] migration فيها غلطة بتوقف النشر، وما بتسيبش أي تغيير في القاعدة، والنسخة القديمة بتفضل شغالة.
-- [x] الرجوع لنسخة أقدم من الكود على قاعدة أحدث بيسيب `/api/health` بيرد `ok`.
-- [x] «أنجس مفروم» و«أنجس ستيك» و«واجيو مفروم» بيتضافوا، وتكرار «أنجس مفروم» بيترفض.
-- [x] تكرار اسم كاتيجوري أو فاريشن بيترفض.
-- [x] مخزون أقل من صفر، أو سعر بصفر أو أقل، بيترفض.
-- [x] مسح كاتيجوري أو فاريشن مربوط بيها أصناف بيترفض.
-- [x] مفيش import من Prisma بره `data` و`repositories`، ومفيش طبقة بتنط طبقة.
-- [x] الـ images النهائية متجربة، مش بس نسخة التطوير.
+- [x] Sur une base vide, les migrations créent les trois tables et le serveur répond `ok`.
+- [x] Relancer les migrations ne change rien et les données restent intactes.
+- [x] Une migration erronée arrête le déploiement, ne laisse aucune modification dans la base, et l'ancienne version continue de fonctionner.
+- [x] Revenir à une version plus ancienne du code sur une base plus récente laisse `/api/health` répondre `ok`.
+- [x] « Angus haché », « Angus steak » et « Wagyu haché » s'ajoutent, et un second « Angus haché » est refusé.
+- [x] Un nom de catégorie ou de variante en double est refusé.
+- [x] Un stock inférieur à zéro, ou un prix nul ou négatif, est refusé.
+- [x] La suppression d'une catégorie ou d'une variante liée à des produits est refusée.
+- [x] Aucun import de Prisma hors de `data` et `repositories`, et aucune couche n'en saute une autre.
+- [x] Les images finales sont testées, pas seulement la version de développement.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [x] الـ workflow نجح، و`/api/health` بيرد `ok` على الموقع اللايف.
-- [x] الجداول الثلاثة موجودة في قاعدة الـ production.
+- [x] Le workflow a réussi et `/api/health` répond `ok` sur le site en ligne.
+- [x] Les trois tables existent dans la base de production.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت ومستنية الموافقة |
-| 2026-12-29 | To Do | الخطة اتعدلت: Prisma 8 بدل SQL مباشر، وهيكل الطبقات، والـ migrations خطوة لوحدها في النشر |
-| 2026-12-29 | In Progress | التنفيذ بدأ على `t01-database-catalog` |
-| 2026-12-29 | Implemented | Prisma 8 والجداول الثلاثة والطبقات، والـ migrations في النشر والتطوير وGitHub Actions. نجح: `typecheck` و`lint` و`build` و8 اختبارات، وتجربة نشر محلية فيها النشر فوق النسخة اللايف، وإعادة النشر، وmigration فاشلة، ونسخة مكسورة رجعت للي قبلها. الـ workflow نفسه لسه ما اتشغلش على GitHub |
-| 2026-12-29 | Verified | كل شروط «قبل النشر» اتجربت على الـ images النهائية بـ `deploy.sh` الحقيقي على Linux، وفوق النسخة المنشورة حاليًا. كسر كل قاعدة في القاعدة بيوقع اختبارها. ريفيو مرتين من مراجع مستقل، واتصلحت 10 مشاكل، أهمها: migrations بتتفرع وما بتظهرش غير على الـ production، وrollback لنسخة ما اشتغلتش بعد نشر اتقطع. الـ workflow لسه ما اتشغلش على GitHub |
-| 2026-12-29 | Published | اتمرجت في `b298b8b`. أول محاولة نشر وقفت قبل السيرفر، لأن GHCR رفض أول رفع للـ image الجديدة، وإعادة نفس الـ job نجحت. اتأكدنا بـ `smoke-test.sh` و`/api/health` على اللايف، وبقراءة الجداول الثلاثة وقيودها من قاعدة الـ production |
+| 2026-12-29 | To Do | Plan rédigé, en attente de validation |
+| 2026-12-29 | To Do | Plan modifié : Prisma 8 à la place du SQL direct, structure en couches, et les migrations en étape séparée du déploiement |
+| 2026-12-29 | In Progress | Implémentation commencée sur `t01-database-catalog` |
+| 2026-12-29 | Implemented | Prisma 8, les trois tables et les couches, les migrations dans le déploiement, le développement et GitHub Actions. Réussis : `typecheck`, `lint`, `build` et 8 tests, et un essai de déploiement local couvrant le déploiement par-dessus la version en ligne, le redéploiement, une migration ratée et une version cassée revenue à la précédente. Le workflow lui-même n'a pas encore tourné sur GitHub |
+| 2026-12-29 | Verified | Tous les critères « avant le déploiement » testés sur les images finales avec le vrai `deploy.sh` sous Linux, et par-dessus la version actuellement déployée. Casser chaque règle de la base fait échouer son test. Deux revues par un relecteur indépendant, 10 problèmes corrigés, principalement : des migrations qui divergent et n'apparaissent qu'en production, et un rollback vers une version jamais lancée après un déploiement interrompu. Le workflow n'a pas encore tourné sur GitHub |
+| 2026-12-29 | Published | Mergé dans `b298b8b`. La première tentative de déploiement s'est arrêtée avant le serveur, GHCR ayant refusé le premier envoi de la nouvelle image ; la relance du même job a réussi. Vérifié avec `smoke-test.sh` et `/api/health` en ligne, et en lisant les trois tables et leurs contraintes dans la base de production |

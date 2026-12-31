@@ -1,79 +1,79 @@
-# T08: إعدادات التوصيل
+# T08 : Réglages de livraison
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Admin + Store |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [product.md](../product.md) (التوصيل)، و[database.md](../database.md) (`store_settings` و`delivery_areas`) |
-| **محتاجة قبلها** | [T06](T06-store-catalog.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Admin + Store |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [product.md](../product.md) (livraison), [database.md](../database.md) (`store_settings` et `delivery_areas`) |
+| **Dépend de** | [T06](T06-store-catalog.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-صاحب الجزارة يحدد مناطق التوصيل ورسم التوصيل ورقم المحل من الأدمن، والعميل يشوفهم في المتجر.
+Le boucher définit les zones de livraison, les frais et le numéro du magasin depuis l'admin, et le client les voit dans la boutique.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- جداول `store_settings` و`delivery_areas`.
-- صفحة الإعدادات في الأدمن.
-- عرض المناطق والرسم ورقم المحل في المتجر، وإن الطلب لسه مقفول.
+- Tables `store_settings` et `delivery_areas`.
+- Page des réglages dans l'admin.
+- Affichage des zones, des frais et du numéro dans la boutique, et du fait que les commandes sont encore fermées.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- زرار فتح الطلب وقفله: في [T13](T13-order-alerts.md). لو نزل قبلها، ممكن أوردرات حقيقية توصل ومحدش يشوفها.
-- رسم مختلف لكل منطقة: القرار رسم واحد ثابت.
+- Le bouton d'ouverture et de fermeture des commandes : dans [T13](T13-order-alerts.md). S'il arrivait avant, de vraies commandes pourraient arriver sans que personne les voie.
+- Des frais différents par zone : la décision est un tarif unique.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** المواصفات كانت بتقول توصيل من غير رسوم ولأي مكان، والقرار بقى رسم ثابت ومناطق محددة. ومفيش مكان يتكتبوا فيه.
+**Le problème :** les spécifications prévoyaient une livraison sans frais et partout, la décision est devenue des frais fixes et des zones définies. Et rien ne permet de les saisir.
 
-**ليه دي مشكلة؟** العميل لازم يعرف التكلفة وإننا بنوصل له قبل ما يطلب. ولو القيم مكتوبة في الكود، تغيير الرسم أو إضافة منطقة هيحتاج نشر.
+**Pourquoi c'est un problème :** le client doit connaître le coût et savoir que nous livrons chez lui avant de commander. Si ces valeurs sont dans le code, changer les frais ou ajouter une zone demande un déploiement.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **طبقة الـ data:** الجدولين في `contract.prisma`، وmigration باسم `store_settings` فيها صف الإعدادات، والطلب مقفول.
-2. **الـ repository والـ service:** `settings.repository.ts` و`settings.service.ts`.
-3. **الـ routes:** `/api/admin/settings` و`/api/admin/delivery-areas`، و`GET /api/store-info` للكل.
-4. **الأدمن:** `SettingsPage` ومعاها `components/settings`.
-5. **المتجر:** رقم المحل والمناطق والرسم في الـ footer، وشريط «الطلب من الموقع لسه ما بدأش» في `StoreLayout`.
+1. **Couche data :** les deux tables dans `contract.prisma`, et une migration `store_settings` qui crée la ligne de réglages, commandes fermées.
+2. **Repository et service :** `settings.repository.ts` et `settings.service.ts`.
+3. **Routes :** `/api/admin/settings`, `/api/admin/delivery-areas` et `GET /api/store-info` pour tous.
+4. **Admin :** `SettingsPage` avec `components/settings`.
+5. **Boutique :** numéro, zones et frais dans le footer, et un bandeau « La commande en ligne n'a pas encore commencé » dans `StoreLayout`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| التوصيل بكام؟ | من غير رسوم | رسم ثابت لكل الأوردرات (2026-12-29) |
-| بتوصل لفين؟ | مناطق محددة يختار منها العميل | مناطق محددة (2026-12-29) |
+| Combien coûte la livraison ? | Sans frais | Frais fixes pour toutes les commandes (2026-12-29) |
+| Où livrez-vous ? | Des zones définies parmi lesquelles le client choisit | Zones définies (2026-12-29) |
 
-مفيش أسئلة مستنية. القيم نفسها صاحب المشروع بيكتبها من الأدمن.
+Aucune question en attente. Les valeurs elles-mêmes sont saisies par le propriétaire du projet depuis l'admin.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **صف واحد في `store_settings`:** بـ `CHECK` على الـ id. أوضح من جدول key وvalue، وكل قيمة لها نوعها.
-- **المنطقة بتتمسح عادي:** الأوردر بيحتفظ بنسخة من اسمها ومن الرسم، فمفيش أوردر قديم بيتأثر.
-- **الرسم فاضي لحد ما يتكتب:** الصفر معناه توصيل مجاني بقرار، والفاضي معناه لسه ما اتحددش.
+- **Une seule ligne dans `store_settings`,** avec un `CHECK` sur l'id. Plus clair qu'une table clé/valeur, et chaque valeur a son type.
+- **La zone se supprime normalement :** la commande garde une copie de son nom et des frais, aucune ancienne commande n'est affectée.
+- **Les frais restent vides tant qu'ils ne sont pas saisis :** zéro signifie livraison gratuite par décision, vide signifie pas encore défini.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] رسم 50 جنيه بيتخزن 5000 قرش ويظهر في المتجر. والصفر مقبول، والسالب بيترفض.
-- [x] إضافة منطقة ومسحها بيظهروا في المتجر، وتكرار الاسم بيترفض.
-- [x] رقم المحل بيقبل موبايل أو أرضي أو خط ساخن، والضغط عليه في المتجر بيتصل.
-- [x] `GET /api/store-info` شغال للزائر، وما فيهوش غير الرسم والمناطق والرقم وحالة الطلب.
-- [x] كل `/api/admin/settings` و`/delivery-areas` بيرد 401 للزائر و403 للعميل.
-- [x] من غير رسم أو رقم أو مناطق، المتجر شكله سليم ومفيش «null» أو صفر غلط.
-- [x] المتجر بيقول إن الطلب لسه ما بدأش.
-- [x] المقاسات 360 و390 و768 و1280، وحالات التحميل والخطأ.
+- [x] Des frais de 5 € sont stockés à 500 centimes et s'affichent dans la boutique. Zéro est accepté, un montant négatif refusé.
+- [x] L'ajout et la suppression d'une zone apparaissent dans la boutique, et un nom en double est refusé.
+- [x] Le numéro du magasin accepte un numéro français à 10 chiffres, mobile ou fixe, et un appui dessus dans la boutique lance l'appel.
+- [x] `GET /api/store-info` fonctionne pour le visiteur et ne contient que les frais, les zones, le numéro et l'état des commandes.
+- [x] Tout `/api/admin/settings` et `/delivery-areas` répond 401 au visiteur et 403 au client.
+- [x] Sans frais, numéro ni zones, la boutique s'affiche correctement, sans « null » ni zéro erroné.
+- [x] La boutique indique que les commandes n'ont pas encore commencé.
+- [x] Tailles 360, 390, 768 et 1280, états de chargement et d'erreur.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صاحب المشروع كتب الرسم والرقم والمناطق الحقيقية، وظهروا على المتجر اللايف.
+- [ ] Le propriétaire du projet a saisi les vrais frais, numéro et zones, et ils apparaissent sur la boutique en ligne.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

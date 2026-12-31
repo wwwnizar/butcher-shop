@@ -1,88 +1,89 @@
-# المنتج
+# Le produit
 
-«كيلو وربع» جزارة أونلاين بتبيع اللحمة بالكيلو. العميل بيختار الصنف والوزن ويطلب من المتجر، وصاحب الجزارة بيدير الكتالوج والمخزون والأوردرات من الأدمن.
+« Kilo et Quart » est une boucherie en ligne, en France, qui vend de la viande au kilo. Le client choisit le produit et le poids et commande depuis la boutique ; le boucher gère le catalogue, le stock et les commandes depuis l'admin. Tout est en français, et les prix sont en euros.
 
-## المستخدمين
+## Utilisateurs
 
-| المستخدم | بيستخدم | عشان |
+| Utilisateur | Utilise | Pour |
 | --- | --- | --- |
-| العميل (`customer`) | المتجر | يتصفح ويطلب ويتابع أوردراته |
-| الأدمن (`admin`) | الأدمن، وممكن المتجر كمان | يدير الكتالوج والمخزون والأوردرات ويشوف الإحصائيات |
+| Client (`customer`) | La boutique | Parcourir, commander et suivre ses commandes |
+| Administrateur (`admin`) | L'admin, et éventuellement la boutique | Gérer le catalogue, le stock et les commandes, et consulter les statistiques |
 
-تفاصيل الدخول والصلاحيات في [auth.md](auth.md).
+Détails de la connexion et des droits dans [auth.md](auth.md).
 
-## الكتالوج
+## Catalogue
 
-الكتالوج قايمتين مستقلتين، والأدمن بيركب منهم الأصناف (mix and match):
+Le catalogue est fait de deux listes indépendantes, que l'administrateur combine en produits (mix and match) :
 
-- **الكاتيجوري:** نوع اللحمة، زي أنجس وواجيو.
-- **الفاريشن (variant):** شكل التقطيع، زي مفروم ومكعبات وستيك وشرايح وكباب حلة. القايمة واحدة لكل الكاتيجوريز.
-- **الصنف (product):** كاتيجوري + فاريشن، وده اللي بيتباع فعلًا. له **سعر للكيلو** و**مخزون** لوحده.
+- **La catégorie :** le type de viande, comme Charolais, Angus ou Wagyu.
+- **La variante (variant) :** la découpe, comme Haché, Cubes, À mijoter, Steak ou Émincé. La liste est la même pour toutes les catégories.
+- **Le produit (product) :** catégorie + variante ; c'est ce qui est réellement vendu. Il a son propre **prix au kilo** et son propre **stock**.
 
-مثال، والأرقام للتوضيح بس:
+Exemple, à titre d'illustration :
 
-| الصنف | الكاتيجوري | الفاريشن | سعر الكيلو | المخزون |
+| Produit | Catégorie | Variante | Prix au kilo | Stock |
 | --- | --- | --- | --- | --- |
-| أنجس مفروم | أنجس | مفروم | 400 جنيه | 20 كيلو |
-| أنجس ستيك | أنجس | ستيك | 700 جنيه | 8 كيلو |
-| واجيو ستيك | واجيو | ستيك | 2000 جنيه | 3 كيلو |
+| Charolais haché | Charolais | Haché | 16 € | 20 kg |
+| Angus haché | Angus | Haché | 22 € | 10 kg |
+| Angus steak | Angus | Steak | 45 € | 8 kg |
+| Wagyu steak | Wagyu | Steak | 140 € | 3 kg |
 
-- مفيش هيكل ثابت: أي فاريشن ينفع مع أي كاتيجوري، والأدمن بيعمل التركيبات المتاحة عنده بس.
-- المخزون على الفاريشن جوه الكاتيجوري. بيع أنجس مفروم ما بيأثرش على أنجس ستيك ولا على واجيو مفروم.
+- Aucune structure imposée : toute variante peut aller avec toute catégorie, et l'administrateur crée seulement les combinaisons qu'il propose.
+- Le stock est tenu par variante au sein d'une catégorie. La vente d'Angus haché n'affecte ni l'Angus steak ni le Charolais haché.
 
-## المتجر
+## Boutique
 
-العميل يقدر:
+Le client peut :
 
-- يتصفح من غير تسجيل دخول: يختار الكاتيجوري وبعدها الفاريشن، أو يبدأ بالفاريشن ويشوف الكاتيجوريز المتاحة منها.
-- يشوف سعر الكيلو لكل صنف، واللي خلص يظهر «غير متاح».
-- يختار الوزن ويشوف السعر قبل ما يضيف للسلة.
-- يعمل حساب ويدخل، ويأكد الأوردر بمنطقته وعنوانه ورقم التواصل وملاحظات زي «من غير دهن».
-- يشوف رسم التوصيل والمناطق ورقم المحل، ويعرف لو الطلب مقفول دلوقتي.
-- يعرف قبل التأكيد إن الإجمالي تقريبي، وإن النهائي بيتحدد بعد الوزن.
-- يشوف أوردراته وحالة كل واحد، والوزن الفعلي والإجمالي النهائي بعد التقطيع.
+- Parcourir sans se connecter : choisir la catégorie puis la variante, ou commencer par la variante et voir les catégories disponibles.
+- Voir le prix au kilo de chaque produit ; un produit épuisé affiche « Indisponible ».
+- Choisir le poids et voir le prix avant d'ajouter au panier.
+- Créer un compte, se connecter, et confirmer la commande avec sa zone, son adresse, son numéro de contact et des remarques comme « sans gras ».
+- Voir les frais de livraison, les zones et le numéro du magasin, et savoir si les commandes sont fermées.
+- Savoir avant de confirmer que le total est approximatif, et que le montant final est fixé après la pesée.
+- Voir ses commandes et le statut de chacune, ainsi que le poids réel et le total final après la découpe.
 
-السلة بتتحفظ في المتصفح، ومالهاش جدول في قاعدة البيانات.
+Le panier est conservé dans le navigateur et n'a pas de table dans la base de données.
 
-## الأدمن
+## Admin
 
-- **الكتالوج:** يضيف ويعدل الكاتيجوريز والفاريشنز، ويعمل منهم الأصناف بأسعارها، ويخفي أي صنف من المتجر.
-- **المخزون:** يشوف المتاح من كل صنف بالكيلو، ويسجل وارد أو هالك أو تصحيح جرد، ويشوف سجل الحركات.
-- **الأوردرات:** يشوف كل الأوردرات ويفلترها بالحالة، ويفتح تفاصيل الأوردر، ويسجل الوزن الفعلي لكل صنف بعد التقطيع، وينقله للحالة اللي بعدها أو يلغيه. الأوردر الجديد بيعمل صوت طول ما الأدمن مفتوح على جهاز المحل.
-- **الإعدادات:** يحدد رسم التوصيل والمناطق ورقم المحل، ويفتح استقبال الطلبات ويقفله.
-- **الإحصائيات (التفاصيل مقترحة):** لليوم وآخر 7 أيام وآخر 30 يوم:
-  - إجمالي المبيعات وعدد الأوردرات. المبيعات هي الأوردرات اللي حالتها `delivered` بس، محسوبة بتاريخ الطلب بتوقيت القاهرة.
-  - أكتر الأصناف مبيعًا بالكيلو وبالفلوس، على أساس الوزن الفعلي.
-  - الأصناف اللي قربت تخلص، يعني المتاح منها أقل من 5 كيلو.
+- **Catalogue :** ajouter et modifier les catégories et les variantes, en faire des produits avec leur prix, et masquer un produit de la boutique.
+- **Stock :** voir la quantité disponible de chaque produit en kilos, enregistrer une entrée, une perte ou une correction d'inventaire, et consulter l'historique des mouvements.
+- **Commandes :** voir toutes les commandes et les filtrer par statut, ouvrir le détail, saisir le poids réel de chaque ligne après la découpe, faire passer la commande au statut suivant ou l'annuler. Une nouvelle commande émet un son tant que l'admin est ouvert sur l'appareil du magasin.
+- **Réglages :** définir les frais de livraison, les zones et le numéro du magasin, et ouvrir ou fermer la prise de commandes.
+- **Statistiques (détails proposés) :** pour le jour, les 7 derniers jours et les 30 derniers jours :
+  - Total des ventes et nombre de commandes. Les ventes sont les seules commandes au statut `delivered`, comptées à la date de la commande, au fuseau `Europe/Paris`.
+  - Les produits les plus vendus en kilos et en euros, sur la base du poids réel.
+  - Les produits bientôt épuisés, c'est-à-dire avec moins de 5 kg disponibles.
 
-## قواعد البيزنس
+## Règles métier
 
-القواعد دي مكانها السيرفر. المتجر والأدمن ممكن يعرضوا نتيجتها، لكن السيرفر هو اللي بيطبقها.
+Ces règles vivent dans le serveur. La boutique et l'admin peuvent en afficher le résultat, mais c'est le serveur qui les applique.
 
-### الوزن والسعر
+### Poids et prix
 
-1. البيع بالوزن، والسعر محدد للكيلو.
-2. أقل وزن للطلب 250 جرام، والزيادة بمضاعفات 250 جرام. يعني كيلو وربع = 1250 جرام.
-3. سعر السطر = سعر الكيلو × الوزن بالجرام ÷ 1000، مقرب لأقرب قرش. وإجمالي الأوردر هو مجموع السطور + رسم التوصيل.
-4. السيرفر بيحسب السعر من قاعدة البيانات. أي سعر جاي من المتصفح بيتجاهل.
-5. الأوردر بيحتفظ بالاسم وسعر الكيلو ورسم التوصيل وقت الطلب، فتغييرهم بعد كده ما بيغيرش الأوردرات القديمة.
+1. La vente se fait au poids, et le prix est fixé au kilo.
+2. Poids minimal d'une commande : 250 grammes, puis par multiples de 250 grammes. Un kilo et quart = 1250 grammes.
+3. Prix d'une ligne = prix au kilo × poids en grammes ÷ 1000, arrondi au centime le plus proche. Le total de la commande est la somme des lignes + les frais de livraison.
+4. Le serveur calcule le prix à partir de la base de données. Tout prix venant du navigateur est ignoré.
+5. La commande conserve le nom, le prix au kilo et les frais de livraison au moment de la commande : les changer ensuite ne modifie pas les anciennes commandes.
 
-### الوزن الفعلي
+### Poids réel
 
-1. إجمالي الأوردر وقت الطلب **تقريبي**، ومحسوب على الوزن المطلوب.
-2. بعد التقطيع الأدمن بيسجل الوزن الفعلي لكل صنف في الأوردر، والسيرفر بيحسب بيه **الإجمالي النهائي** اللي العميل بيدفعه. سعر الكيلو بيفضل سعر وقت الطلب.
-3. الوزن الفعلي أي عدد جرامات أكبر من صفر، ومش لازم يكون من مضاعفات 250. ومفيش حد أقصى للزيادة عن المطلوب.
-4. التسجيل والتصحيح والأوردر في `preparing` بس. الأوردر ما ينتقلش لـ `out_for_delivery` غير لما كل أصنافه تتوزن.
-5. فرق الوزن بيتعدل في المخزون: الزيادة بتتخصم والنقص بيرجع. لو المخزون مش مكفي الزيادة، التسجيل بيترفض.
+1. Le total au moment de la commande est **approximatif**, calculé sur le poids demandé.
+2. Après la découpe, l'administrateur saisit le poids réel de chaque ligne, et le serveur en déduit le **total final** que paie le client. Le prix au kilo reste celui du moment de la commande.
+3. Le poids réel est tout nombre de grammes supérieur à zéro, pas forcément multiple de 250. Aucune limite au dépassement par rapport au poids demandé.
+4. La saisie et la correction ne sont possibles que si la commande est en `preparing`. La commande ne passe à `out_for_delivery` que lorsque toutes ses lignes sont pesées.
+5. L'écart de poids est répercuté sur le stock : le surplus est déduit, le manque est rendu. Si le stock ne couvre pas le surplus, la saisie est refusée.
 
-### المخزون
+### Stock
 
-1. المخزون عمره ما ينزل تحت الصفر.
-2. الأوردر بيخصم المخزون لحظة تأكيده. لو صنف واحد فيه مش مكفي، الأوردر كله بيترفض ومفيش حاجة بتتخصم.
-3. إلغاء الأوردر بيرجع للمخزون الكمية اللي اتخصمت فعلًا، بعد أي فرق وزن. اللي رجع وما ينفعش يتباع، الأدمن بيسجله هالك.
-4. كل تغيير في المخزون بيتسجل كحركة: الكمية والسبب ومين عملها.
+1. Le stock ne passe jamais sous zéro.
+2. La commande déduit le stock au moment de sa confirmation. Si un seul produit manque, toute la commande est refusée et rien n'est déduit.
+3. L'annulation d'une commande rend au stock la quantité réellement déduite, écarts de poids compris. Ce qui revient et ne peut pas être vendu est enregistré en perte par l'administrateur.
+4. Chaque changement de stock est enregistré comme mouvement : quantité, motif et auteur.
 
-### الأوردرات
+### Commandes
 
 ```mermaid
 stateDiagram-v2
@@ -97,52 +98,54 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-1. الحالة بتمشي في الاتجاهات اللي في الرسمة بس.
-2. الأدمن بينقل الحالات ويقدر يلغي في أي حالة قبل `delivered`. الإلغاء من `out_for_delivery` للعميل اللي رفض يستلم أو ما ردش. العميل يقدر يلغي أوردره وهو `new` بس.
-3. العميل بيشوف أوردراته هو بس.
-4. الطلب محتاج حساب، والتصفح مفتوح للكل.
-5. نفس محاولة الطلب لو اتبعتت مرتين بتعمل أوردر واحد.
+1. Le statut ne suit que les flèches du schéma.
+2. L'administrateur fait avancer les statuts et peut annuler à tout statut avant `delivered`. L'annulation depuis `out_for_delivery` sert au client qui refuse la livraison ou ne répond pas. Le client ne peut annuler sa commande que tant qu'elle est `new`.
+3. Le client ne voit que ses propres commandes.
+4. Commander nécessite un compte ; la consultation est ouverte à tous.
+5. Une même tentative de commande envoyée deux fois crée une seule commande.
 
-### التوصيل والدفع
+### Livraison et paiement
 
-1. الدفع كاش عند الاستلام.
-2. رسم التوصيل ثابت لكل الأوردرات، وبيتضاف مرة واحدة على الأوردر.
-3. التوصيل لمناطق محددة، والعميل بيختار منطقته منها. اللي بره المناطق ما يقدرش يطلب.
-4. المحل بيكلم العميل يتفق معاه على الميعاد، والموقع ما بيوعدش بوقت.
-5. لما الطلب مقفول، التصفح والسلة شغالين والتأكيد بيترفض. والطلب ما يتفتحش من غير رسم ورقم محل ومنطقة وصنف متاح.
+1. Paiement en espèces à la livraison (le paiement en ligne est étudié dans [T18](tasks/T18-payment.md)).
+2. Frais de livraison fixes pour toutes les commandes, ajoutés une seule fois par commande.
+3. La livraison couvre des zones définies (par exemple « Paris 11e ») et le client choisit la sienne. Hors de ces zones, il ne peut pas commander.
+4. Le magasin appelle le client pour convenir de l'heure ; le site ne promet aucun horaire.
+5. Quand les commandes sont fermées, la consultation et le panier fonctionnent mais la confirmation est refusée. Les commandes ne s'ouvrent pas sans frais de livraison, numéro du magasin, zone et produit disponible.
 
-### الكتالوج
+Le numéro de mobile d'un client est un mobile français commençant par 06 ou 07, stocké sous la forme `0XXXXXXXXX`.
 
-1. الأصناف بتتخفي وما بتتمسحش، عشان الأوردرات القديمة مربوطة بيها.
-2. الكاتيجوري أو الفاريشن ما تتمسحش طول ما في أصناف مربوطة بيها.
-3. الصنف المخفي ما يظهرش في المتجر وما يتطلبش.
-4. نفس التركيبة ما تتعملش مرتين.
+### Catalogue
 
-## شروط القبول
+1. Les produits se masquent mais ne se suppriment pas, car les anciennes commandes y sont liées.
+2. Une catégorie ou une variante ne se supprime pas tant que des produits y sont liés.
+3. Un produit masqué n'apparaît pas dans la boutique et ne peut pas être commandé.
+4. Une même combinaison ne se crée pas deux fois.
 
-- [ ] زائر من غير حساب يقدر يتصفح الأصناف ويشوف الأسعار.
-- [ ] 1250 جرام من صنف سعره 400 جنيه للكيلو بتطلع 500 جنيه.
-- [ ] طلب بوزن 300 جرام بيترفض.
-- [ ] أوردر 1250 جرام بسعر 400 جنيه للكيلو، لما وزنه الفعلي يتسجل 1300 جرام ثمن اللحمة النهائي يبقى 520 جنيه، والمخزون ينقص 50 جرام كمان.
-- [ ] ولو وزنه الفعلي 1200 جرام، ثمن اللحمة النهائي يبقى 480 جنيه، و50 جرام يرجعوا للمخزون.
-- [ ] تصحيح الوزن من 1300 لـ 1280 جرام بيرجع 20 جرام بس.
-- [ ] أوردر فيه صنف لسه ما اتوزنش ما ينفعش يتنقل لـ `out_for_delivery`.
-- [ ] العميل ما يقدرش يسجل أو يغير الوزن الفعلي.
-- [ ] طلب متعدل من المتصفح بسعر أقل بيتحسب بالسعر الصح.
-- [ ] لو باقي كيلو واحد واتنين طلبوه في نفس اللحظة، واحد بس بينجح.
-- [ ] أوردر فيه صنفين وواحد منهم مش مكفي بيترفض، ومخزون التاني ما بيتغيرش.
-- [ ] إلغاء أوردر بيرجع المخزون مرة واحدة بس، حتى لو الطلب اتكرر.
-- [ ] تغيير سعر صنف أو رسم التوصيل ما بيغيرش إجمالي أوردر قديم.
-- [ ] الإجمالي = ثمن اللحمة + رسم التوصيل، والرسم ما بيتغيرش مع الوزن الفعلي.
-- [ ] أوردر لمنطقة مش في القايمة، أو والطلب مقفول، بيترفض.
-- [ ] نفس محاولة الطلب مرتين بتعمل أوردر واحد وخصم واحد.
-- [ ] إلغاء أوردر من `out_for_delivery` بيرجع الوزن الفعلي للمخزون.
-- [ ] أوردر `delivered` ما ينفعش يتلغي أو يرجع لحالة قبلها.
-- [ ] الأدمن يعمل صنف من كاتيجوري وفاريشن بسعر ومخزون، فيظهر في المتجر.
-- [ ] بيع كيلو أنجس مفروم بيخصم منه هو بس، ومخزون أنجس ستيك وواجيو مفروم ما بيتغيرش.
-- [ ] محاولة عمل «أنجس مفروم» مرة تانية بتترفض.
-- [ ] إحصائيات المبيعات ما بتحسبش غير الأوردرات اللي حالتها `delivered`.
+## Critères d'acceptation
 
-## بره أول نسخة (مقترح)
+- [ ] Un visiteur sans compte peut parcourir les produits et voir les prix.
+- [ ] 1250 grammes d'un produit à 16 € le kilo coûtent 20,00 €.
+- [ ] Une commande de 300 grammes est refusée.
+- [ ] Commande de 1250 grammes à 16 € le kilo : quand le poids réel saisi est de 1300 grammes, la viande coûte au final 20,80 € et le stock baisse de 50 grammes de plus.
+- [ ] Si le poids réel est de 1200 grammes, la viande coûte au final 19,20 € et 50 grammes reviennent au stock.
+- [ ] Corriger le poids de 1300 à 1280 grammes ne rend que 20 grammes.
+- [ ] Une commande avec une ligne non pesée ne peut pas passer à `out_for_delivery`.
+- [ ] Le client ne peut ni saisir ni modifier le poids réel.
+- [ ] Une requête modifiée dans le navigateur avec un prix plus bas est calculée au bon prix.
+- [ ] S'il reste un kilo et que deux personnes le commandent au même instant, une seule réussit.
+- [ ] Une commande de deux produits dont l'un manque est refusée, et le stock de l'autre ne change pas.
+- [ ] L'annulation d'une commande ne rend le stock qu'une fois, même si la requête est répétée.
+- [ ] Changer le prix d'un produit ou les frais de livraison ne change pas le total d'une ancienne commande.
+- [ ] Total = viande + frais de livraison, et les frais ne changent pas avec le poids réel.
+- [ ] Une commande pour une zone absente de la liste, ou alors que les commandes sont fermées, est refusée.
+- [ ] La même tentative de commande envoyée deux fois crée une commande et une déduction.
+- [ ] Annuler une commande en `out_for_delivery` rend le poids réel au stock.
+- [ ] Une commande `delivered` ne peut ni être annulée ni revenir à un statut antérieur.
+- [ ] L'administrateur crée un produit à partir d'une catégorie et d'une variante avec un prix et un stock, et il apparaît dans la boutique.
+- [ ] La vente d'un kilo d'Angus haché ne déduit que ce produit ; le stock d'Angus steak et de Charolais haché ne change pas.
+- [ ] Créer « Angus haché » une seconde fois est refusé.
+- [ ] Les statistiques de ventes ne comptent que les commandes au statut `delivered`.
 
-الدفع الأونلاين، واسترجاع الباسورد للعميل، واختيار ميعاد التوصيل، ورسم مختلف لكل منطقة، والتنبيه على الموبايل، والكوبونات والعروض، وتقييمات المنتجات، وتعدد الفروع، وتطبيق موبايل.
+## Hors de la première version (proposé)
+
+Le paiement en ligne, la récupération de mot de passe pour le client, le choix du créneau de livraison, des frais différents par zone, les notifications sur mobile, les coupons et promotions, les avis sur les produits, plusieurs magasins et une application mobile.

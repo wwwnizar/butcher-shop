@@ -1,84 +1,84 @@
-# T12: إدارة الأوردرات
+# T12 : Gestion des commandes
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Admin |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [product.md](../product.md) (الوزن الفعلي، والأوردرات)، و[database.md](../database.md) |
-| **محتاجة قبلها** | [T11](T11-my-orders.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Admin |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [product.md](../product.md) (poids réel, commandes), [database.md](../database.md) |
+| **Dépend de** | [T11](T11-my-orders.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-صاحب الجزارة يشوف الأوردرات، ويفتح أوردر بعنوانه ورقم العميل، ويسجل الوزن الفعلي بعد التقطيع، وينقله من التجهيز للتوصيل للتسليم، أو يلغيه.
+Le boucher voit les commandes, ouvre une commande avec l'adresse et le numéro du client, saisit le poids réel après la découpe, la fait passer de la préparation à la livraison puis à la remise, ou l'annule.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- قايمة الأوردرات بفلتر الحالة، وصفحة التفاصيل.
-- تسجيل وتصحيح الوزن الفعلي، والإجمالي النهائي، وفرق المخزون.
-- نقل الحالة والإلغاء، ومعاه الإلغاء بعد الخروج للتوصيل لو العميل رفض يستلم.
+- La liste des commandes avec filtre par statut, et la page de détail.
+- La saisie et la correction du poids réel, le total final et l'écart de stock.
+- Le changement de statut et l'annulation, y compris après le départ en livraison si le client refuse.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- التنبيه بالأوردر الجديد: في [T13](T13-order-alerts.md).
-- الإحصائيات: بعد الإطلاق، لأن الطلب شغال من غيرها.
+- L'alerte de nouvelle commande : dans [T13](T13-order-alerts.md).
+- Les statistiques : après le lancement, la commande fonctionne sans elles.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الأوردرات بتتسجل في القاعدة، ومفيش شاشة تعرضها أو تكملها.
+**Le problème :** les commandes sont enregistrées dans la base, sans écran pour les voir ou les traiter.
 
-**ليه دي مشكلة؟** الأوردر اللي محدش شايفه ما بيتوصلش. والعميل بيدفع على الوزن الفعلي، فلو اتحسب على ورقة بره النظام، المبلغ والمخزون هيبقوا غلط.
+**Pourquoi c'est un problème :** une commande que personne ne voit n'est pas livrée. Le client paie le poids réel : calculé sur papier hors du système, le montant et le stock seraient faux.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ repository:** القايمة بالفلتر، وتغيير الحالة بشرط، وتسجيل الوزن بشرط.
-2. **الـ service:** `recordActualWeight` و`changeStatus`، والحالات المسموحة في مكان واحد، وتوسيع `cancelOrder` للأدمن.
-3. **الـ routes:** `/api/admin/orders` للقايمة والتفاصيل، والوزن الفعلي لكل صنف، والحالة، والإلغاء.
-4. **الـ containers:** `OrdersPage` والفلتر في الـ URL، و`OrderPage`.
-5. **الـ components:** `components/orders` فيه `OrdersTable` و`ActualWeightForm` و`OrderActions`.
+1. **Repository :** la liste avec filtre, le changement de statut sous condition, la saisie du poids sous condition.
+2. **Service :** `recordActualWeight` et `changeStatus`, les transitions autorisées en un seul endroit, et `cancelOrder` étendue à l'administrateur.
+3. **Routes :** `/api/admin/orders` pour la liste et le détail, le poids réel par ligne, le statut et l'annulation.
+4. **Containers :** `OrdersPage` avec le filtre dans l'URL, et `OrderPage`.
+5. **Components :** `components/orders` avec `OrdersTable`, `ActualWeightForm` et `OrderActions`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| في حد أقصى لزيادة الوزن الفعلي؟ | مفيش، والعميل عارف إن الإجمالي تقريبي | مفيش حد (2026-12-29) |
-| العميل رفض يستلم؟ | الأدمن يلغي، واللحمة ترجع للمخزون، واللي ما ينفعش يتسجل هالك | الأدمن يلغي (2026-12-29) |
+| Y a-t-il une limite au dépassement du poids réel ? | Non, le client sait que le total est approximatif | Aucune limite (2026-12-29) |
+| Le client refuse la livraison ? | L'administrateur annule, la viande revient au stock, et ce qui est invendable est enregistré en perte | L'administrateur annule (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **تسجيل الوزن بيبدأ بتحديث صف الأوردر بشرط إنه `preparing`:** كده الوزن والإلغاء وتغيير الحالة على نفس الأوردر بيمشوا ورا بعض، ومفيش فرق مخزون بيضيع.
-- **الفرق محسوب من آخر وزن متسجل:** عشان التصحيح من 1300 لـ 1280 يرجع 20 جرام بس.
-- **الطلب معاه الحالة اللي الشاشة شايفاها:** لو اتغيرت من جهاز تاني، بيترفض ويعرض الجديد.
-- **في رسالة الإلغاء بعد الخروج للتوصيل:** تذكير بتسجيل هالك لو اللحمة ما تنفعش.
+- **La saisie du poids commence par une mise à jour de la commande à condition qu'elle soit en `preparing` :** pesée, annulation et changement de statut d'une même commande s'enchaînent ainsi, sans perdre d'écart de stock.
+- **L'écart est calculé depuis le dernier poids saisi :** une correction de 1300 à 1280 ne rend que 20 grammes.
+- **La requête porte le statut vu à l'écran :** s'il a changé depuis un autre appareil, elle est refusée et le nouveau statut s'affiche.
+- **Dans le message d'annulation après départ en livraison :** un rappel d'enregistrer une perte si la viande n'est plus vendable.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] أوردر 1250 جرام بسعر 400 ووزنه الفعلي 1300: ثمن اللحمة 520 جنيه، والمخزون ينقص 50 جرام كمان.
-- [x] ولو الفعلي 1200: ثمن اللحمة 480 جنيه، و50 جرام يرجعوا. والتصحيح من 1300 لـ 1280 بيرجع 20 بس.
-- [x] رسم التوصيل ما بيتغيرش مع الوزن، والإجمالي النهائي = ثمن اللحمة الفعلي + الرسم.
-- [x] زيادة وزن المخزون مش مكفيها بتترفض، والأوردر والمخزون ما بيتغيروش.
-- [x] تسجيل وزن في أي حالة غير `preparing` بيترفض، وكمان وزن صفر أو سالب.
-- [x] أوردر فيه صنف ما اتوزنش ما بيتنقلش لـ `out_for_delivery`.
-- [x] أي نقلة مش في رسمة الحالات بتترفض، و`delivered` و`cancelled` نهائيين.
-- [x] الإلغاء من `new` و`preparing` و`out_for_delivery` بيرجع الكمية اللي اتخصمت فعلًا، مرة واحدة.
-- [x] تسجيل وزن وإلغاء في نفس اللحظة: مجموع الحركات بيفضل يساوي الرصيد.
-- [x] العميل بيشوف الحالة والوزن والإجمالي النهائي في «أوردراتي».
-- [x] العميل بياخد 403 على كل `/api/admin/orders`، والزائر 401.
-- [x] المشوار كله من موبايل بعرض 360: فتح الأوردر، والاتصال بالعميل، والوزن، والنقل للتوصيل. والمقاسات 390 و768 و1280.
+- [x] Commande de 1250 grammes à 16 € avec un poids réel de 1300 : la viande coûte 20,80 € et le stock baisse de 50 grammes de plus.
+- [x] Avec un réel de 1200 : la viande coûte 19,20 € et 50 grammes reviennent. La correction de 1300 à 1280 n'en rend que 20.
+- [x] Les frais de livraison ne changent pas avec le poids, et le total final = viande réelle + frais.
+- [x] Un surplus que le stock ne couvre pas est refusé, sans changer la commande ni le stock.
+- [x] La saisie du poids hors `preparing` est refusée, de même qu'un poids nul ou négatif.
+- [x] Une commande avec une ligne non pesée ne passe pas à `out_for_delivery`.
+- [x] Toute transition absente du schéma des statuts est refusée ; `delivered` et `cancelled` sont définitifs.
+- [x] L'annulation depuis `new`, `preparing` et `out_for_delivery` rend la quantité réellement déduite, une seule fois.
+- [x] Saisie du poids et annulation simultanées : la somme des mouvements reste égale au solde.
+- [x] Le client voit le statut, le poids et le total final dans « Mes commandes ».
+- [x] Le client obtient 403 sur tout `/api/admin/orders`, et le visiteur 401.
+- [x] Tout le parcours depuis un mobile de 360 de large : ouvrir la commande, appeler le client, peser, passer en livraison. Et tailles 390, 768 et 1280.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صفحة الأوردرات بتفتح لصاحب المشروع على الأدمن اللايف وبتعرض الحالة الفاضية، و`/api/admin/orders` بيرد 401 من غير دخول.
+- [ ] La page des commandes s'ouvre pour le propriétaire du projet sur l'admin en ligne avec l'état vide, et `/api/admin/orders` répond 401 sans connexion.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

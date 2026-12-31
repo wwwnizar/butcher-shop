@@ -1,74 +1,74 @@
-# T14: تجهيز السيرفر للعملاء
+# T14 : Préparer le serveur pour les clients
 
 | | |
 | --- | --- |
-| **الحالة** | To Do |
-| **الجزء** | Infra |
-| **الـ branch** | `t14-production-readiness` |
-| **المواصفات** | [architecture.md](../architecture.md) (قرار 8 و11) |
-| **محتاجة قبلها** | [T03](T03-admin-catalog.md)، وينفع تتعمل جنب أي تاسك بعدها |
+| **Statut** | To Do |
+| **Partie** | Infra |
+| **Branche** | `t14-production-readiness` |
+| **Spécifications** | [architecture.md](../architecture.md) (décisions 8 et 11) |
+| **Dépend de** | [T03](T03-admin-catalog.md) ; peut se faire en parallèle de toute tâche suivante |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-لو الموقع وقع، صاحب المشروع يعرف بإيميل قبل العملاء. والسيرفر ما يقفش من امتلاء الـ logs، والموقع عليه حماية المتصفح الأساسية.
+Si le site tombe, le propriétaire du projet l'apprend par e-mail avant les clients. Le serveur ne s'arrête pas faute de place à cause des logs, et le site a les protections navigateur de base.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- مراقبة كل 15 دقيقة من بره السيرفر.
-- حد لحجم الـ logs.
-- الـ security headers للمتجر والأدمن.
-- مراجعة إعدادات السيرفر.
+- Une surveillance toutes les 15 minutes depuis l'extérieur du serveur.
+- Une limite à la taille des logs.
+- Les security headers de la boutique et de l'admin.
+- Une revue de la configuration du serveur.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- نسخ احتياطي يومي: صاحب المشروع قال مش مهم دلوقتي (2026-12-29). الموجود نسخة أسبوعية من Hostinger، يعني لو السيرفر ضاع ممكن تضيع بيانات لحد 7 أيام.
+- Sauvegarde quotidienne : le propriétaire du projet a dit que ce n'était pas important pour l'instant (2026-12-29). Il existe une sauvegarde hebdomadaire de Hostinger : si le serveur est perdu, jusqu'à 7 jours de données peuvent disparaître.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الموقع محتاج تنبيه لو وقع، وحد لحجم الـ logs، ومراجعة لإعدادات السيرفر قبل ما يوصله عملاء.
+**Le problème :** le site a besoin d'une alerte en cas de panne, d'une limite des logs et d'une revue de la configuration du serveur avant que des clients n'arrivent.
 
-**ليه دي مشكلة؟** لو الموقع وقع بالليل، أول واحد يعرف هيبقى عميل مش عارف يطلب. والديسك المليان بيوقف قاعدة البيانات، يعني الأوردرات كلها. والموقع هيبقى فيه أسماء وعناوين وأرقام ناس حقيقية.
+**Pourquoi c'est un problème :** si le site tombe la nuit, le premier informé sera un client qui ne peut pas commander. Un disque plein arrête la base de données, donc toutes les commandes. Et le site contiendra des noms, adresses et numéros de vraies personnes.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **المراقبة:** `.github/workflows/uptime.yml` بيشغل `deploy/smoke-test.sh` على الموقع اللايف كل 15 دقيقة.
-2. **الـ logs:** حد حجم وعدد ملفات لكل service في `docker-compose.yml`.
-3. **الـ headers:** في إعدادات Caddy: HSTS، وCSP، ومنع عرض الموقع جوه موقع تاني، و`nosniff`. و`smoke-test.sh` يتأكد منهم.
-4. **السيرفر:** فحص للقراءة بس لإعداداته وتحديثاته، وبعده اقتراح بالتغييرات في المحادثة.
-5. **التوثيق:** في README: نعمل إيه لما الموقع يقع، وإزاي نرجع النسخة الأسبوعية من hPanel وإيه اللي هيضيع.
+1. **Surveillance :** `.github/workflows/uptime.yml` lance `deploy/smoke-test.sh` sur le site en ligne toutes les 15 minutes.
+2. **Logs :** limite de taille et de nombre de fichiers par service dans `docker-compose.yml`.
+3. **Headers :** dans la configuration Caddy : HSTS, CSP, interdiction d'afficher le site dans un autre site, `nosniff`. `smoke-test.sh` les vérifie.
+4. **Serveur :** un examen en lecture seule de sa configuration et de ses mises à jour, puis des propositions de changements dans la conversation.
+5. **Documentation :** dans le README : que faire quand le site tombe, comment restaurer la sauvegarde hebdomadaire depuis hPanel et ce qui sera perdu.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| نخزن نسخة يومية بره السيرفر؟ | النسخ اليومي من Hostinger | مش مهم دلوقتي (2026-12-29) |
+| Garde-t-on une sauvegarde quotidienne hors du serveur ? | La sauvegarde quotidienne de Hostinger | Pas important pour l'instant (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **المراقبة من GitHub Actions:** موجودة فعلًا ومن غير حساب جديد، والإيميل بيروح لآخر واحد عدل ميعاد الـ workflow. عيبها إن الميعاد ممكن يتأخر، وبتقف لوحدها لو الريبو فضل 60 يوم من غير نشاط.
-- **الدومينات متغيرات على مستوى الريبو للمراقبة:** استخدام environment `production` كان هيسجل deployment جديد كل ربع ساعة.
-- **تغييرات إعدادات السيرفر بموافقة وقتها:** غلطة فيها ممكن تقفل علينا السيرفر وتوقف النشر.
+- **Surveillance depuis GitHub Actions :** déjà là, sans nouveau compte, et l'e-mail va à la dernière personne ayant modifié l'horaire du workflow. Inconvénients : l'horaire peut prendre du retard, et il s'arrête seul si le dépôt reste 60 jours sans activité.
+- **Les domaines en variables au niveau du dépôt pour la surveillance :** utiliser l'environment `production` enregistrerait un nouveau deployment tous les quarts d'heure.
+- **Changements de configuration du serveur avec accord au moment voulu :** une erreur pourrait nous fermer l'accès au serveur et bloquer les déploiements.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [ ] الـ workflow بينجح على الموقع اللايف، وبيفشل لو اتوجه لعنوان واقف.
-- [ ] كل service عليها حد للـ logs في الإعدادات النهائية.
-- [ ] المتجر والأدمن شغالين بالـ headers على الـ images النهائية من غير أي خطأ CSP في الـ console، ومعاهم رفع الصور ومعاينتها.
-- [ ] الموقع ما بيفتحش جوه `iframe` من موقع تاني.
-- [ ] تقرير فحص السيرفر مكتوب للمستخدم في المحادثة، من غير تفاصيل حساسة في الريبو لأنه public.
+- [ ] Le workflow réussit sur le site en ligne et échoue s'il vise une adresse arrêtée.
+- [ ] Chaque service a une limite de logs dans la configuration finale.
+- [ ] La boutique et l'admin fonctionnent avec les headers sur les images finales, sans erreur CSP dans la console, y compris l'envoi et l'aperçu des images.
+- [ ] Le site ne s'ouvre pas dans une `iframe` d'un autre site.
+- [ ] Le rapport d'examen du serveur est donné à l'utilisateur dans la conversation, sans détails sensibles dans le dépôt, qui est public.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] الـ headers ظاهرة على الدومينين اللايف.
-- [ ] إيميل تجربة فشل وصل لصاحب المشروع.
-- [ ] بعد التغييرات اللي اتوافق عليها، الـ ports المفتوحة هي 22 و80 و443 بس، والنشر لسه شغال.
+- [ ] Les headers sont présents sur les deux domaines en ligne.
+- [ ] Un e-mail d'échec de test est arrivé au propriétaire du projet.
+- [ ] Après les changements acceptés, seuls les ports 22, 80 et 443 sont ouverts, et le déploiement fonctionne toujours.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
+| 2026-12-29 | To Do | Plan rédigé |

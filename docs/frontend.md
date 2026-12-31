@@ -1,67 +1,67 @@
-# قواعد الفرونت اند
+# Règles frontend
 
-المتجر والأدمن تطبيقين React منفصلين بنفس الهيكل ونفس القواعد.
+La boutique et l'admin sont deux applications React séparées, avec la même structure et les mêmes règles.
 
 ```
 src/
   main.tsx
-  routes.tsx           كل الـ routes في مكان واحد
-  containers/          صفحة أو layout لكل route
+  routes.tsx           toutes les routes au même endroit
+  containers/          une page ou un layout par route
     ProductsPage/
   components/
-    ui/                عناصر عامة: Button، Input، Dialog
-    products/          خاصة بدومين: ProductCard، WeightPicker
-  hooks/               منطق متكرر بـ state
-  api/                 كل كلام مع السيرفر، وأنواع البيانات
-  lib/                 دوال عادية زي تنسيق الجنيه والكيلو
+    ui/                éléments génériques : Button, Input, Dialog
+    products/          propres à un domaine : ProductCard, WeightPicker
+  hooks/               logique avec state, réutilisée
+  api/                 tous les échanges avec le serveur et les types de données
+  lib/                 fonctions simples, comme le formatage des euros et des kilos
 ```
 
-## الحاجة تعيش فين؟
+## Où vit chaque chose ?
 
-| لو الحاجة | مكانها |
+| Si la chose | Sa place |
 | --- | --- |
-| مربوطة بـ URL، أو بتجيب بيانات الصفحة وتركبها | `containers/` |
-| بتعرض حاجة من البيزنس وبتاخدها props | `components/<domain>/` |
-| شكل عام ينفع في أي مشروع | `components/ui/` |
-| منطق فيه state أو effect ومتكرر | `hooks/` |
-| طلب للـ API | `api/` |
-| دالة من غير React | `lib/` |
+| Est liée à une URL, ou récupère et assemble les données d'une page | `containers/` |
+| Affiche un élément métier et le reçoit en props | `components/<domain>/` |
+| Est une forme générique utilisable dans tout projet | `components/ui/` |
+| Est une logique avec state ou effect, réutilisée | `hooks/` |
+| Est une requête vers l'API | `api/` |
+| Est une fonction sans React | `lib/` |
 
-**المتجر ولا الأدمن؟** اللي بيستخدمه العميل في `store`، واللي بيدير بيه صاحب الجزارة في `admin`. لو الـ feature محتاجة الاتنين، كل واحد بيتعمل له شاشاته. التطبيقين مالهمش كود مشترك حاليًا. لو نفس الـ component اتكرر فيهم بنفس السلوك، نقله لمكان مشترك تاسك لوحدها.
+**Boutique ou admin ?** Ce qu'utilise le client va dans `store`, ce avec quoi le boucher gère va dans `admin`. Si la fonctionnalité concerne les deux, chacune a ses écrans. Les deux applications ne partagent actuellement aucun code. Si un même component se répète dans les deux avec le même comportement, le déplacer vers un endroit commun est une tâche à part.
 
-## الـ containers والـ components
+## Containers et components
 
-1. **الـ container** هو المكون الكبير بتاع الـ route: بيجيب البيانات، وبيمسك state الصفحة، وبيركب الـ components. ما فيهوش تفاصيل شكل كتير.
-2. **الـ component** بياخد props وبيبلغ اللي فوقه بـ callbacks زي `onWeightChange`. ما بيكلمش الـ API وما بيعرفش هو في أنهي صفحة.
-3. الـ UI ما يتكتبش كله في ملف واحد. أي جزء له مسؤولية لوحده أو state لوحده أو بيتكرر، بيبقى component.
-4. وفي نفس الوقت ما نقسمش حاجة صغيرة مالهاش معنى لوحدها.
+1. **Le container** est le grand composant de la route : il récupère les données, détient le state de la page et assemble les components. Peu de détails de présentation.
+2. **Le component** reçoit des props et prévient son parent par des callbacks comme `onWeightChange`. Il n'appelle pas l'API et ignore sur quelle page il se trouve.
+3. L'UI ne s'écrit pas dans un seul fichier. Toute partie avec sa propre responsabilité, son propre state, ou répétée, devient un component.
+4. Mais on ne découpe pas pour autant une petite chose qui n'a pas de sens seule.
 
-## الـ routes
+## Routes
 
-- بنستخدم React Router بـ `createBrowserRouter`، والـ `loader` بيجيب بيانات الصفحة، والـ `action` بيبعت الفورم.
-- الـ `loader` والـ `action` في ملف `.ts` جنب الـ container، والـ hook بتاع أي Context في ملف غير الـ Provider. قاعدة `react/only-export-components` في الـ lint بترفضهم مع الـ component.
-- كل route له شاشة خطأ، والـ path الغلط له صفحة «مش موجود».
-- الحاجات اللي ينفع تتبعت كلينك، زي الكاتيجوري والفلتر، بتعيش في الـ URL.
-- صفحات الأدمن بتراجع `GET /api/auth/me` قبل العرض. ده لتجربة الاستخدام، والحماية في السيرفر.
+- On utilise React Router avec `createBrowserRouter` ; le `loader` récupère les données de la page et l'`action` envoie le formulaire.
+- Le `loader` et l'`action` vont dans un fichier `.ts` à côté du container, et le hook d'un Context dans un fichier distinct du Provider. La règle de lint `react/only-export-components` les refuse avec le composant.
+- Chaque route a un écran d'erreur, et un path inconnu mène à une page « Page introuvable ».
+- Ce qui peut se partager par un lien, comme la catégorie et le filtre, vit dans l'URL.
+- Les pages de l'admin vérifient `GET /api/auth/me` avant l'affichage. C'est pour le confort d'usage ; la protection est sur le serveur.
 
-## الـ state
+## State
 
-1. الـ state بيعيش في أقرب أب مشترك للي محتاجينه، ومش أعلى من كده.
-2. اللي ينفع يتحسب من props أو state تاني ما يتخزنش. مثلًا إجمالي السلة بيتحسب وقت العرض.
-3. الـ `useEffect` للربط بحاجة بره React بس، ودايمًا بينضف وراه. ممنوع لحساب قيمة أو كرد فعل على ضغطة.
-4. الـ components والـ hooks تبقى pure، والـ hooks بتتنادى في أول المكون بس، والـ state ما يتعدلش مباشرة.
-5. الـ `key` في القوايم هو الـ id بتاع العنصر.
-6. الـ Context للحاجات اللي التطبيق كله محتاجها بس، زي السلة والمستخدم الحالي.
+1. Le state vit dans le parent commun le plus proche de ceux qui en ont besoin, pas plus haut.
+2. Ce qui peut se calculer à partir de props ou d'un autre state ne se stocke pas. Par exemple, le total du panier se calcule à l'affichage.
+3. `useEffect` sert uniquement à se connecter à quelque chose hors de React, et nettoie toujours derrière lui. Interdit pour calculer une valeur ou réagir à un clic.
+4. Les components et les hooks sont purs, les hooks s'appellent seulement au début du composant, et le state ne se modifie pas directement.
+5. La `key` d'une liste est l'id de l'élément.
+6. Le Context est réservé à ce dont toute l'application a besoin, comme le panier et l'utilisateur courant.
 
-المرجع: [Rules of React](https://react.dev/reference/rules).
+Référence : [Rules of React](https://react.dev/reference/rules).
 
-## الشكل وتجربة الاستخدام
+## Apparence et expérience utilisateur
 
-- **الموبايل الأول:** التصميم بيبدأ من عرض 360px، وبعدين يكبر.
-- **RTL:** بنستخدم `margin-inline-start` وأخواتها بدل `left` و`right`.
-- **اللغات ([T17](tasks/T17-languages.md)):** فرنساوي (الافتراضي) وعربي وإنجليزي. أي نص واجهة جديد بيتكتب في قواميس التلات لغات، مش جوه الـ component.
-- **CSS Modules** جنب كل component، والألوان والمسافات متغيرات في `index.css`.
-- كل شاشة فيها بيانات لها 4 حالات: تحميل، وفاضية، وخطأ، ونجاح.
-- الزرار بيتقفل أثناء الإرسال عشان الأوردر ما يتبعتش مرتين.
-- أي حاجة بتتضغط مساحتها 44px على الأقل، وتشتغل بالكيبورد، ولها اسم مفهوم لقارئ الشاشة.
-- الفلوس والأوزان بتتعرض بالجنيه والكيلو من دوال `lib/`، والتخزين والحساب بالقرش والجرام.
+- **Mobile d'abord :** la conception part d'une largeur de 360 px, puis s'élargit.
+- **Sens de lecture LTR :** `lang="fr"`. On préfère les propriétés logiques (`margin-inline-start` et semblables) à `left` et `right`.
+- **Français uniquement ([T17](tasks/T17-francais-france.md)) :** tout texte d'interface est en français, sans sélecteur de langue. Formats `fr-FR`, fuseau `Europe/Paris`, devise euro.
+- **CSS Modules** à côté de chaque component ; les couleurs et les espacements sont des variables dans `index.css`.
+- Chaque écran avec des données a 4 états : chargement, vide, erreur et succès.
+- Le bouton est désactivé pendant l'envoi pour que la commande ne parte pas deux fois.
+- Tout élément cliquable mesure au moins 44 px, fonctionne au clavier et a un nom compréhensible par un lecteur d'écran.
+- L'argent et les poids s'affichent en euros et en kilos via les fonctions de `lib/` ; le stockage et les calculs se font en centimes et en grammes.

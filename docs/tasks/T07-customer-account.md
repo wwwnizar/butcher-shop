@@ -1,84 +1,84 @@
-# T07: حساب العميل
+# T07 : Compte client
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Store |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [auth.md](../auth.md)، و[product.md](../product.md) (المتجر) |
-| **محتاجة قبلها** | [T06](T06-store-catalog.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Store |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [auth.md](../auth.md), [product.md](../product.md) (boutique) |
+| **Dépend de** | [T06](T06-store-catalog.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-العميل يعمل حساب بالاسم والإيميل والموبايل والباسورد، ويدخل، ويفضل داخل، ويخرج.
+Le client crée un compte avec son nom, son e-mail, son mobile et un mot de passe, se connecte, reste connecté et se déconnecte.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
 - `POST /api/auth/register`.
-- صفحات التسجيل والدخول في المتجر، والمستخدم الحالي في الـ layout.
+- Les pages d'inscription et de connexion de la boutique, et l'utilisateur courant dans le layout.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- استرجاع الباسورد: مش في أول نسخة، بقرار صاحب المشروع.
-- تأكيد الإيميل: محتاج خدمة إيميل، والمحل بيكلم العميل على موبايله في كل الأحوال.
-- تعديل بيانات الحساب: رقم التواصل بيتكتب مع كل أوردر في T10.
+- Récupération du mot de passe : pas dans la première version, sur décision du propriétaire du projet.
+- Confirmation de l'e-mail : nécessite un service d'e-mail, et le magasin appelle de toute façon le client sur son mobile.
+- Modification du compte : le numéro de contact est saisi à chaque commande dans T10.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** المتجر مالوش دخول، والطلب محتاج حساب.
+**Le problème :** la boutique n'a pas de connexion, et commander nécessite un compte.
 
-**ليه دي مشكلة؟** من غير حساب، السيرفر مش هيعرف الأوردر بتاع مين، فالعميل مش هيقدر يتابعه أو يلغيه، ومش هنقدر نضمن إن محدش تاني شايف عنوانه.
+**Pourquoi c'est un problème :** sans compte, le serveur ne sait pas à qui est la commande : le client ne peut ni la suivre ni l'annuler, et nous ne pouvons pas garantir que personne d'autre ne voit son adresse.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ service:** `registerCustomer` في `auth.service.ts`، والـ role دايمًا `customer`، والجلسة بتتفتح بعدها على طول.
-2. **رقم الموبايل:** `services/phone.ts` بيوحد الشكل ويرفض الغلط، وT10 هتستخدمه.
-3. **الـ route:** `register` في `auth.routes.ts`، وحد التسجيل لكل IP.
-4. **المستخدم الحالي:** الـ loader بتاع `StoreLayout` بينادي `me`، والزائر حالة عادية مش خطأ.
-5. **الـ containers:** `RegisterPage` و`LoginPage`، وزرار الخروج في `StoreLayout`.
-6. **الـ components:** `components/auth` فيه `RegisterForm` و`LoginForm`، و`TextField` و`PasswordField` في `components/ui`.
+1. **Service :** `registerCustomer` dans `auth.service.ts`, role toujours `customer`, session ouverte aussitôt après.
+2. **Numéro de mobile :** `services/phone.ts` normalise et refuse les numéros invalides ; T10 l'utilisera.
+3. **Route :** `register` dans `auth.routes.ts`, avec la limite d'inscriptions par IP.
+4. **Utilisateur courant :** le loader de `StoreLayout` appelle `me` ; le visiteur est un cas normal, pas une erreur.
+5. **Containers :** `RegisterPage` et `LoginPage`, et le bouton de déconnexion dans `StoreLayout`.
+6. **Components :** `components/auth` avec `RegisterForm` et `LoginForm`, `TextField` et `PasswordField` dans `components/ui`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| ينفع حد يطلب من غير حساب؟ | لأ، عشان العميل يتابع أوردراته | لازم حساب (2026-12-29) |
-| العميل نسي الباسورد؟ | الأدمن يعمل له باسورد مؤقت من شاشة | مفيش حل في أول نسخة (2026-12-29) |
+| Peut-on commander sans compte ? | Non, pour que le client suive ses commandes | Compte obligatoire (2026-12-29) |
+| Le client a oublié son mot de passe ? | L'administrateur crée un mot de passe temporaire depuis un écran | Pas de solution dans la première version (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **أرقام مصرية بس:** 11 رقم بتبدأ بـ 010 أو 011 أو 012 أو 015. بنقبل الأرقام العربية و`+20` والمسافات، وبنخزن شكل واحد.
-- **تنبيه في صفحة التسجيل:** مكتوب إن الباسورد ما بيترجعش، ومعاه زرار إظهار الباسورد، لأن مفيش استرجاع.
-- **الإيميل المتسجل بيرد 409:** التسجيل من غير تأكيد إيميل ما يقدرش يخبي ده. صفحة الدخول بتفضل برسالة واحدة.
-- **حد التسجيل:** 20 حساب في الساعة لكل IP. الرقم عالي لأن شبكات الموبايل بتشارك نفس الـ IP.
+- **Mobiles français seulement :** 10 chiffres commençant par 06 ou 07. On accepte `+33` et les espaces, et on stocke une seule forme, `0XXXXXXXXX`.
+- **Avertissement sur la page d'inscription :** le mot de passe n'est pas récupérable, avec un bouton pour l'afficher, puisqu'il n'y a pas de récupération.
+- **Un e-mail déjà inscrit répond 409 :** sans confirmation d'e-mail, l'inscription ne peut pas le cacher. La page de connexion garde un message unique.
+- **Limite d'inscription :** 20 comptes par heure et par IP. Le chiffre est élevé car les réseaux mobiles partagent les IP.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] عميل جديد بيسجل ويلاقي نفسه داخل باسمه، والـ refresh ما بيخرجوش.
-- [x] التسجيل بـ `"role": "admin"` بيعمل حساب `customer`.
-- [x] إيميل متسجل بحروف كبيرة أو بمسافة بيترفض كمكرر.
-- [x] «٠١٠١٢٣٤٥٦٧٨» و`+201012345678` بيتخزنوا بنفس الشكل، ورقم ناقص أو أرضي بيترفض.
-- [x] باسورد 7 حروف أو أكتر من 72 byte بيترفض، ونص عربي بيتحسب بالـ bytes.
-- [x] العميل بيدخل المتجر، ونفس الحساب على الأدمن بياخد 403.
-- [x] بعد الخروج الـ cookie القديمة بترجع 401.
-- [x] التسجيل رقم 21 من نفس الـ IP في ساعة بيرد 429.
-- [x] اللي حوله الموقع للدخول بيرجع لنفس الصفحة، ولينك رجوع لموقع بره بيتجاهل.
-- [ ] (متأجل) الفورم بيقول الغلط جنب الخانة. دلوقتي الرسالة واحدة فوق الزرار وبتسمي الخانة، والمكتوب بيفضل.
-- [x] مدير الباسوردات والتعبئة التلقائية شغالين، والمقاسات 360 و390 و768 و1280 سليمة.
+- [x] Un nouveau client s'inscrit, se retrouve connecté sous son nom, et le refresh ne le déconnecte pas.
+- [x] Une inscription avec `"role": "admin"` crée un compte `customer`.
+- [x] Un e-mail déjà inscrit, en majuscules ou avec une espace, est refusé comme doublon.
+- [x] « 06 12 34 56 78 » et `+33612345678` sont stockés sous la même forme ; un numéro incomplet ou fixe est refusé.
+- [x] Un mot de passe de 7 caractères ou de plus de 72 octets est refusé, et un texte accentué est compté en octets.
+- [x] Le client entre dans la boutique, et le même compte sur l'admin obtient 403.
+- [x] Après la déconnexion, l'ancien cookie renvoie 401.
+- [x] La 21e inscription depuis la même IP en une heure répond 429.
+- [x] Un client envoyé à la connexion par le site revient à la même page, et un lien de retour externe est ignoré.
+- [ ] (reporté) Le formulaire indique l'erreur à côté du champ. Pour l'instant, un seul message au-dessus du bouton nomme le champ, et la saisie est conservée.
+- [x] Gestionnaire de mots de passe et remplissage automatique fonctionnent, tailles 360, 390, 768 et 1280 correctes.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صاحب المشروع عمل حساب عميل بنفسه على المتجر اللايف، ودخل وخرج.
+- [ ] Le propriétaire du projet a créé un compte client sur la boutique en ligne, s'est connecté et déconnecté.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |
