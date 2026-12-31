@@ -81,3 +81,4 @@ Après le déploiement (Published) :
 | --- | --- | --- |
 | 2026-12-31 | To Do | Plan rédigé (première version : choix entre plusieurs langues) |
 | 2026-12-31 | In Progress | Plan remplacé sur décision du propriétaire : français et France uniquement. Travail commencé sur `t17-languages` |
+| 2026-12-31 | In Progress | Partie français et France mise en ligne (PR #1, commit `1dea9e8`) : contrôles, tests et test de fumée en ligne réussis. Reste le renommage `*Piasters` et les anciennes données de la base |
