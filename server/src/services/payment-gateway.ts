@@ -1,4 +1,4 @@
-import Stripe from 'stripe'
+import { Stripe } from 'stripe'
 
 /** Stripe's side of a card payment. Kept apart so that the tests can stand in for it. */
 export type PaymentSession = {

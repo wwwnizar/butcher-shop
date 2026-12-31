@@ -36,7 +36,7 @@ ordersRoutes.post('/:id/payment', async (req, res) => {
 })
 ordersRoutes.post('/:id/payment/check', async (req, res) => {
   const userId = currentUser(res).id
-  const { id } = idParams.parse(req.params)
-  await checkPayment(userId, id)
-  res.json({ order: await getMyOrder(userId, id) })
+  const { id: orderId } = idParams.parse(req.params)
+  await checkPayment(userId, orderId)
+  res.json({ order: await getMyOrder(userId, orderId) })
 })

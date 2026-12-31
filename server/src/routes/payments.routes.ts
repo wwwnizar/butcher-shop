@@ -7,9 +7,12 @@ import { confirmPayment } from '../services/payments.service.ts'
 export const paymentsRoutes = Router()
 
 paymentsRoutes.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  const body: unknown = req.body
   let session
   try {
-    session = gateway.readWebhook(req.body, req.get('stripe-signature') ?? '')
+    // Not the raw bytes if the request was not sent as JSON.
+    if (!Buffer.isBuffer(body)) throw new TypeError('No body to check')
+    session = gateway.readWebhook(body, req.get('stripe-signature') ?? '')
   } catch {
     throw new AppError('INVALID_REQUEST', 'Signature de paiement non valide.')
   }
