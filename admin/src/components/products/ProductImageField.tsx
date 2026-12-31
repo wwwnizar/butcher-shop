@@ -17,7 +17,7 @@ export function ProductImageField({ imageUrl, error, isPending, onChoose, onRemo
     <section className={styles.field} aria-busy={isPending}>
       <h2 className={styles.title}>Photo du produit</h2>
       {imageUrl ? (
-        <img src={imageUrl} alt="Photo actuelle du produit" className={styles.photo} />
+        <img src={imageUrl} alt="Aperçu actuel du produit" className={styles.photo} />
       ) : (
         <p className={styles.empty}>Aucune photo. La boutique affiche une illustration à la place.</p>
       )}
