@@ -49,3 +49,4 @@ Le client peut payer sa commande en ligne, en euros. Les détails et les étapes
 | --- | --- | --- |
 | 2026-12-31 | To Do | Tâche ouverte, en attente des réponses métier |
 | 2026-12-31 | Implemented | Branche `t18-payment` (PR #2) : contrôles et tests réussis sur GitHub. Pas encore essayé avec Stripe, pas déployé |
+| 2026-12-31 | Implemented | En ligne en mode test (PR #2 fusionnée) : déploiement et test de fumée réussis. Paiement Stripe pas encore essayé |

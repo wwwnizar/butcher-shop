@@ -43,6 +43,9 @@ export const gateway = {
       await client().checkout.sessions.create({
         mode: 'payment',
         locale: 'fr',
+        // The shop is the seller. Stripe's Managed Payments, on by default on some accounts,
+        // makes Stripe the seller and refuses a choice of payment methods.
+        managed_payments: { enabled: false },
         // Cards, which includes Apple Pay and Google Pay.
         allowed_payment_method_types: ['card'],
         client_reference_id: String(order.id),
