@@ -191,6 +191,23 @@
                   "kind": "scalar"
                 }
               },
+              "paidAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "paymentSessionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "requestId": {
                 "nullable": false,
                 "type": {
@@ -290,6 +307,12 @@
                 },
                 "notes": {
                   "column": "notes"
+                },
+                "paidAt": {
+                  "column": "paid_at"
+                },
+                "paymentSessionId": {
+                  "column": "payment_session_id"
                 },
                 "requestId": {
                   "column": "request_id"
@@ -1334,6 +1357,19 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "paid_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "payment_session_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "request_id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1959,7 +1995,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "db563b7e4d22600d487023a7a4a7e73de5a25265d3f8071dc2e2d47f67ff4d15"
+    "storageHash": "906ee0f0e3f22e7af5e2243bb05c98ac4a8732c2ac5a1d7940d192342eea42ec"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

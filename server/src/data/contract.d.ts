@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'db563b7e4d22600d487023a7a4a7e73de5a25265d3f8071dc2e2d47f67ff4d15'>;
+  StorageHashBase<'906ee0f0e3f22e7af5e2243bb05c98ac4a8732c2ac5a1d7940d192342eea42ec'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -343,6 +343,8 @@ export namespace Models {
     deliveryFeePiasters: FieldOutputTypes['public']['Order']['deliveryFeePiasters'];
     id: FieldOutputTypes['public']['Order']['id'];
     notes: FieldOutputTypes['public']['Order']['notes'];
+    paidAt: FieldOutputTypes['public']['Order']['paidAt'];
+    paymentSessionId: FieldOutputTypes['public']['Order']['paymentSessionId'];
     requestId: FieldOutputTypes['public']['Order']['requestId'];
     status: FieldOutputTypes['public']['Order']['status'];
     totalPiasters: FieldOutputTypes['public']['Order']['totalPiasters'];
@@ -672,6 +674,19 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly notes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paid_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly payment_session_id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1275,6 +1290,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly paidAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly paymentSessionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly requestId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1336,6 +1363,8 @@ type ContractBase = Omit<
                 readonly deliveryFeePiasters: { readonly column: 'delivery_fee_piasters' };
                 readonly id: { readonly column: 'id' };
                 readonly notes: { readonly column: 'notes' };
+                readonly paidAt: { readonly column: 'paid_at' };
+                readonly paymentSessionId: { readonly column: 'payment_session_id' };
                 readonly requestId: { readonly column: 'request_id' };
                 readonly status: { readonly column: 'status' };
                 readonly totalPiasters: { readonly column: 'total_piasters' };
