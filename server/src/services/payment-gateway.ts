@@ -16,11 +16,17 @@ type StripeSession = Omit<Awaited<ReturnType<Stripe['checkout']['sessions']['ret
 
 const client = () => new Stripe(process.env.STRIPE_SECRET_KEY ?? '')
 
+/** Stripe's types leave room for statuses added later: those count as closed. */
+function toStatus(status: unknown): PaymentSession['status'] {
+  if (status === 'open') return 'open'
+  return status === 'complete' ? 'complete' : 'expired'
+}
+
 function toSession(session: StripeSession): PaymentSession {
   return {
     id: session.id,
     url: session.url,
-    status: session.status === 'open' || session.status === 'complete' ? session.status : 'expired',
+    status: toStatus(session.status),
     isPaid: session.payment_status === 'paid',
     amountCents: session.amount_total ?? 0,
     orderId: Number(session.client_reference_id),
