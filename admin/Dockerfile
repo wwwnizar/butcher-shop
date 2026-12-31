@@ -1,15 +1,10 @@
-FROM node:24-alpine AS dev
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
-COPY package*.json ./
-RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
-EXPOSE 5174
-CMD ["npm", "run", "dev", "--", "--host"]
-
-FROM dev AS build
 RUN npm run build
 
-FROM nginx:alpine AS prod
+FROM nginx:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 80

@@ -1,0 +1,27 @@
+# Adds building from source to docker-compose.yml. Used by GitHub Actions:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml --profile migrate build
+
+# The label links the images to this repository on GitHub, and deploy.sh uses it to
+# recognize old ones.
+x-labels: &labels
+  org.opencontainers.image.source: https://github.com/wwwnizar/butcher-shop
+
+services:
+  server:
+    build:
+      context: ./server
+      target: server
+      labels: *labels
+  migrate:
+    build:
+      context: ./server
+      target: migrate
+      labels: *labels
+  store:
+    build:
+      context: ./store
+      labels: *labels
+  admin:
+    build:
+      context: ./admin
+      labels: *labels

@@ -1,67 +1,125 @@
-# كيلو وربع (Kilo w Robaa)
+# كيلو وربع
 
-Projet de boucherie en ligne. **كيلو وربع** (« un kilo et quart ») est le nom de la marque.
+متجر أونلاين لبيع اللحمة بأنواعها. «كيلو وربع» هو اسم البراند، و`butcher-shop` هو اسم فولدر المشروع.
 
-## Objectif
+المشروع لسه في البداية: الهيكل جاهز وفاضي. مواصفات المنتج والقرارات التقنية في [`docs`](docs/README.md).
 
-Vendre de la viande, dans toutes ses variétés.
+## الهيكل
 
-## Structure du projet
+| الجزء | الدور | التقنية | العنوان أثناء التطوير |
+| --- | --- | --- | --- |
+| `store` | المتجر اللي العميل بيشوفه | React + Vite | http://localhost:5173 |
+| `admin` | إدارة المتجر: المنتجات والكتالوج | React + Vite | http://localhost:5174 |
+| `server` | الـ API اللي بيستخدمه الـ store والـ admin | Express | http://localhost:3000 |
+| `db` | قاعدة البيانات | PostgreSQL 19 | `localhost:5433` |
 
-| Dossier | Rôle | Technologie | Port |
-|---|---|---|---|
-| `store/` | Boutique destinée aux clients : affichage des produits et du catalogue | React + Vite | 5173 |
-| `admin/` | Gestion de la boutique : produits, catalogue et contenu affiché | React + Vite | 5174 |
-| `server/` | Backend et endpoints utilisés par `store` et `admin` | Express | 3000 |
-| service `db` | Base de données | PostgreSQL 19 | 5432 |
+كل الكود TypeScript. أي request من الـ store أو الـ admin يبدأ بـ `/api` بيتحوّل للسيرفر، والسيرفر بس هو اللي بيكلّم قاعدة البيانات.
 
-## État actuel
+## التطوير
 
-Les trois projets sont des squelettes vides. Les détails métier et les fonctionnalités restent à définir.
-
-## Démarrage
-
-### Avec Docker Compose
-
-Développement, à la racine :
-
-```
-docker compose -f compose.dev.yaml up --build
+```bash
+docker compose -f docker-compose.dev.yml up
 ```
 
-Production, sur un VPS Hostinger avec Docker (après avoir copié ou cloné le projet), avec [docker-compose.yml](docker-compose.yml). Copier d'abord `.env.example` en `.env` et définir `POSTGRES_PASSWORD` :
+أي تعديل في الكود بيظهر على طول. بعد إضافة package جديدة، اعمل restart للـ service بتاعتها:
 
-```
-docker compose up -d --build
-```
-
-La boutique est servie en HTTPS par Caddy, sur le domaine défini par `SITE_DOMAIN`. L'admin n'écoute que sur `127.0.0.1:8081` : on y accède par un tunnel SSH (`ssh -L 8081:127.0.0.1:8081 utilisateur@vps`). Le serveur n'est pas exposé : les deux applications l'appellent via `/api`.
-
-En développement, le build utilise le fichier `.npmrc` de votre profil Windows (ou celui indiqué par la variable `NPMRC_PATH`) : son jeton doit être valide. Après une modification de `server/src`, `docker compose restart server` peut être nécessaire sous Windows.
-
-### Déploiement automatique
-
-Le workflow [deploy.yml](.github/workflows/deploy.yml) s'exécute à chaque push sur `main` :
-
-1. **Vérification :** construction et démarrage de toute la pile, puis test de la boutique, de l'API, de l'admin et de la base.
-2. **Déploiement** (seulement si la vérification réussit) : connexion SSH au VPS et exécution de [deploy.sh](deploy/deploy.sh), puis test du site en ligne.
-
-Les pull requests sont vérifiées, mais pas déployées.
-
-| Réglage GitHub | Contenu |
-|---|---|
-| Secret `VPS_SSH_KEY` | Clé privée réservée au déploiement |
-| Variable `VPS_KNOWN_HOSTS` | Empreinte du serveur |
-| Variable `VPS_HOST` | Adresse IP du VPS |
-| Variable `SITE_DOMAIN` | Domaine de la boutique |
-
-### Sans Docker
-
-Dans chacun des trois dossiers :
-
-```
-npm install
-npm run dev
+```bash
+docker compose -f docker-compose.dev.yml restart server
 ```
 
-Le registre npm configuré sur le poste peut demander de renouveler le jeton d'accès avant l'installation.
+### تغيير شكل قاعدة البيانات
+
+في التطوير، السيرفر بيطبق الـ migrations الموجودة كل ما الـ service بتاعته تبدأ. لو ما قدرش، بيكتب `WARNING` في الـ logs ويكمل. لعمل migration جديدة، عدّل `server/src/data/contract.prisma`، وبعدها بالترتيب:
+
+```bash
+docker compose -f docker-compose.dev.yml exec server npx prisma contract emit
+```
+
+```bash
+docker compose -f docker-compose.dev.yml exec server npx prisma migration plan --name add_something
+```
+
+راجع الـ SQL اللي ظهر، وبعدها طبقها:
+
+```bash
+docker compose -f docker-compose.dev.yml exec server npx prisma db migrate
+```
+
+كل الملفات اللي اتغيرت في `server/migrations` و`server/src/data` بتدخل الـ git. القواعد في [`docs/backend.md`](docs/backend.md).
+
+### حساب الأدمن
+
+الأدمن بيدخل بالإيميل والباسورد، ومفيش صفحة بتعمل حساب أدمن. الأمر ده بيعمله، وبيسأل عن الباسورد من غير ما يظهر:
+
+```bash
+docker compose -f docker-compose.dev.yml exec server node src/scripts/create-admin.ts --name "الاسم" --email "name@example.com"
+```
+
+لو الإيميل موجود، نفس الأمر بيخليه أدمن بالباسورد الجديد وبيقفل كل جلساته. وده الحل لو الأدمن نسي الباسورد.
+
+## فحص الكود
+
+في كل فولدر من الثلاثة:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+اختبارات السيرفر محتاجة PostgreSQL، فبتتشغل جوه بيئة التطوير. بتعمل قاعدة مؤقتة وتمسحها، وبيانات التطوير ما بتتأثرش:
+
+```bash
+docker compose -f docker-compose.dev.yml exec server npm test
+```
+
+## النشر على Hostinger
+
+كل push على `main` بيتنشر تلقائيًا على الـ VPS عن طريق GitHub Actions (`.github/workflows/ci-cd.yml`):
+
+1. **فحص:** `typecheck` و`lint` لكل جزء، واختبارات السيرفر على PostgreSQL.
+2. **تجربة:** بناء الـ images وتطبيق الـ migrations على قاعدة فاضية، وتشغيل المشروع كله في Docker، والتأكد إن المتجر والـ API وقاعدة البيانات شغالين.
+3. **نشر:** رفع الـ images على GitHub Container Registry، وتحديث قاعدة البيانات ثم تشغيل النسخة الجديدة على الـ VPS بـ `deploy/deploy.sh`.
+4. **تأكيد:** فحص الموقع الحقيقي من بره بعد النشر.
+
+لو أي خطوة فشلت، النشر بيقف. ولو النسخة الجديدة ما اشتغلتش على السيرفر، النسخة اللي قبلها بترجع لوحدها. الـ pull request بيعمل الفحص والتجربة بس. تعديل ملفات `.md` لوحدها ما بيعملش نشر.
+
+الـ rollback بيرجّع الكود، مش قاعدة البيانات. ولو عايز ترجع في commit فيه migration، رجّع الكود بس وسيب `server/migrations` وملفات `contract.*` زي ما هي، أو اعمل migration جديدة. لو اتمسحت، النشر هيقف لأن القاعدة أحدث من الكود. لو تحديث القاعدة نفسه فشل، ما بيسيبش أي تغيير، وتفاصيله في `/docker/butcher-shop/migrate.log` على السيرفر.
+
+### على السيرفر
+
+كل حاجة في `/docker/butcher-shop`. Caddy هو الوحيد المفتوح على الإنترنت (80 و443)، وبيطلّع شهادات HTTPS ويجددها لوحده.
+
+باسورد قاعدة البيانات اتولد على السيرفر في أول نشر، وموجود في `.env` هناك بس.
+
+حساب الأدمن بيتعمل بالأمر ده، ومحتاج terminal عشان يسأل عن الباسورد:
+
+```bash
+ssh -t -i ~/.ssh/butcher_shop_deploy root@VPS_HOST 'cd /docker/butcher-shop && docker compose exec server node dist/scripts/create-admin.js --name "الاسم" --email "name@example.com"'
+```
+
+الـ logs بتاعة التطبيق في Docker Manager على hPanel، أو:
+
+```bash
+ssh -i ~/.ssh/butcher_shop_deploy root@VPS_HOST "cd /docker/butcher-shop && docker compose logs --tail 100"
+```
+
+### إعدادات GitHub
+
+في environment اسمه `production`:
+
+| الاسم | النوع | القيمة |
+| --- | --- | --- |
+| `VPS_SSH_KEY` | secret | المفتاح اللي GitHub بيدخل بيه على السيرفر |
+| `VPS_HOST` | variable | عنوان السيرفر |
+| `VPS_KNOWN_HOSTS` | variable | بصمة السيرفر، ناتج `ssh-keyscan` |
+| `STORE_DOMAIN` | variable | دومين المتجر |
+| `ADMIN_DOMAIN` | variable | دومين الـ admin |
+
+### تغيير الدومين
+
+1. وجّه الدومين الجديد للـ VPS بـ A record.
+2. غيّر `STORE_DOMAIN` و`ADMIN_DOMAIN` في GitHub.
+3. شغّل الـ workflow من تاب Actions.
+
+قبل الإطلاق الفعلي لازم تسجيل دخول حقيقي للـ admin، وحماية الـ API بتاعته: الباسورد الحالي على صفحة الـ admin بس، و`/api` مفتوح من المتجر.
