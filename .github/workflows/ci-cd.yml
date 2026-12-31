@@ -163,9 +163,15 @@ jobs:
           ssh vps "cd $src && IMAGE_PREFIX='$IMAGE_PREFIX' IMAGE_TAG='$IMAGE_TAG' STORE_DOMAIN=unused ADMIN_DOMAIN=unused POSTGRES_PASSWORD=unused docker compose -f docker-compose.yml -f docker-compose.build.yml --profile migrate build --quiet"
 
       - name: Deploy
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: |
           app=/docker/butcher-shop
           ssh vps "mkdir -p $app"
+          # Through standard input, so that the keys are never part of a command line.
+          printf 'STRIPE_SECRET_KEY=%s\nSTRIPE_WEBHOOK_SECRET=%s\n' "$STRIPE_SECRET_KEY" "$STRIPE_WEBHOOK_SECRET" \
+            | ssh vps "umask 077; cat > $app/stripe.env"
           # Under names of their own: an earlier deploy may still be using its files.
           scp docker-compose.yml "vps:$app/docker-compose.$IMAGE_TAG.yml"
           scp deploy/deploy.sh "vps:$app/deploy.$IMAGE_TAG.sh"

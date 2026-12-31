@@ -25,6 +25,8 @@ export type Order = {
   deliveryFeePiasters: number
   totalPiasters: number
   isTotalFinal: boolean
+  /** Set once paid by card. */
+  paidAt: string | null
   items: OrderItem[]
 }
 

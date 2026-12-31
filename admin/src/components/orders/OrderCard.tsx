@@ -27,7 +27,10 @@ export function OrderCard({ order }: { order: Order }) {
       </p>
       <p className={styles.line}>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
-        <strong>{formatMoney(order.totalPiasters)}</strong>
+        <strong>
+          {formatMoney(order.totalPiasters)}
+          {order.paidAt && ' · payée par carte'}
+        </strong>
       </p>
     </li>
   )

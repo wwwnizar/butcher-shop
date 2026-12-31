@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { after, before, beforeEach, test } from 'node:test'
+import { after, before, beforeEach, mock, test } from 'node:test'
 import { db } from '../src/data/db.ts'
+import { gateway, type PaymentSession } from '../src/services/payment-gateway.ts'
 import { startApi } from './helpers/api.ts'
 import { emptyDatabase } from './helpers/database.ts'
 import { addProduct } from './helpers/products.ts'
@@ -328,4 +329,79 @@ test('visitors and customers are kept out', async () => {
     assert.equal((await api.request(url, { method, body, session: customer })).status, 403)
   }
   assert.equal(await stockOf(mince), 9750)
+})
+
+/** Stands in for Stripe: the sessions it would hold. */
+function fakeStripe() {
+  const sessions = new Map<string, PaymentSession>()
+  mock.method(gateway, 'isEnabled', () => true)
+  mock.method(gateway, 'createSession', async (order: { id: number; amountCents: number }) => {
+    const id = `cs_${sessions.size + 1}`
+    const session: PaymentSession = {
+      id,
+      url: `https://pay.example/${id}`,
+      status: 'open',
+      isPaid: false,
+      amountCents: order.amountCents,
+      orderId: order.id,
+    }
+    sessions.set(id, session)
+    return session
+  })
+  mock.method(gateway, 'findSession', async (id: string) => sessions.get(id))
+  mock.method(gateway, 'expireSession', async (id: string) => {
+    sessions.get(id)!.status = 'expired'
+  })
+  const pay = (id: string) => Object.assign(sessions.get(id)!, { isPaid: true, status: 'complete' })
+  return { sessions, pay }
+}
+
+const payment = (order: any, path = '', session = customer) =>
+  api.request(`/api/orders/${order.id}/payment${path}`, { method: 'POST', session })
+
+async function weighedOrder() {
+  const order = await placed([mince, 1000])
+  await move(order, 'preparing')
+  await weigh(order, 0, 1100)
+  return order
+}
+
+test('a card payment opens only once everything is weighed, for its owner', async () => {
+  fakeStripe()
+  const order = await placed([mince, 1000])
+  await move(order, 'preparing')
+  assert.equal(codeOf(await payment(order)), 'ORDER_CHANGED')
+  await weigh(order, 0, 1100)
+  assert.equal(codeOf(await payment(order, '', other)), 'NOT_FOUND')
+  assert.equal((await payment(order)).body.url, 'https://pay.example/cs_1')
+  mock.restoreAll()
+})
+
+test('a paid order is marked paid, and its weights no longer change', async () => {
+  const stripe = fakeStripe()
+  const order = await weighedOrder()
+  await payment(order)
+  stripe.pay('cs_1')
+  const checked = (await payment(order, '/check')).body.order
+  assert.ok(checked.paidAt)
+  assert.equal(checked.canPayOnline, false)
+  assert.equal(codeOf(await weigh(order, 0, 900)), 'ORDER_CHANGED')
+  assert.equal(codeOf(await payment(order)), 'ORDER_CHANGED')
+  mock.restoreAll()
+})
+
+test('a new weight closes the open payment page', async () => {
+  const stripe = fakeStripe()
+  const order = await weighedOrder()
+  await payment(order)
+  await weigh(order, 0, 900)
+  assert.equal(stripe.sessions.get('cs_1')!.status, 'expired')
+  mock.restoreAll()
+})
+
+test('without a Stripe key there is no card payment, and unsigned calls are refused', async () => {
+  const order = await weighedOrder()
+  assert.equal(codeOf(await payment(order)), 'ORDER_CHANGED')
+  const answer = await api.request('/api/payments/webhook', { method: 'POST', body: {} })
+  assert.equal(answer.status, 400)
 })

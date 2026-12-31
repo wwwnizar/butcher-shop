@@ -10,6 +10,7 @@ import { FormActions } from '../../components/ui/FormActions.tsx'
 import { SuccessMessage } from '../../components/ui/SuccessMessage.tsx'
 import { useAutoRefresh } from '../../hooks/useAutoRefresh.ts'
 import { formatDateTime } from '../../lib/dates.ts'
+import { formatMoney } from '../../lib/money.ts'
 import type { cancelOrderAction, orderLoader } from './OrderPage.data.ts'
 import styles from './OrderPage.module.css'
 
@@ -43,6 +44,16 @@ export function OrderPage() {
         deliveryPiasters={order.deliveryFeePiasters}
         isEstimate={!order.isTotalFinal}
       />
+      {order.paidAt && <SuccessMessage>Commande payée par carte.</SuccessMessage>}
+      {order.canPayOnline && (
+        <Form method="post">
+          <input type="hidden" name="intent" value="pay" />
+          <p>Payez maintenant par carte, ou en espèces à la livraison.</p>
+          <Button type="submit" isPending={isPending}>
+            Payer {formatMoney(order.totalPiasters)} par carte
+          </Button>
+        </Form>
+      )}
       <section className={styles.delivery}>
         <h2>Livraison</h2>
         <p>

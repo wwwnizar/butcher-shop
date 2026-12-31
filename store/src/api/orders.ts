@@ -23,6 +23,9 @@ export type Order = {
   deliveryFeePiasters: number
   totalPiasters: number
   isTotalFinal: boolean
+  /** Set once paid by card. */
+  paidAt: string | null
+  canPayOnline: boolean
   items: OrderItem[]
 }
 
@@ -45,3 +48,7 @@ export const fetchOrder = async (id: string, signal: AbortSignal) =>
   (await request<{ order: Order }>(`/orders/${encodeURIComponent(id)}`, { signal })).order
 export const cancelOrder = (id: string) =>
   request(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+export const startPayment = async (id: string) =>
+  (await request<{ url: string }>(`/orders/${encodeURIComponent(id)}/payment`, { method: 'POST' })).url
+export const checkPayment = (id: string) =>
+  request(`/orders/${encodeURIComponent(id)}/payment/check`, { method: 'POST' })

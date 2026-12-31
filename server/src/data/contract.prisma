@@ -114,6 +114,10 @@ model Order {
   deliveryFeePiasters Int             @map("delivery_fee_piasters")
   /// The items and the delivery. Changes when the actual weights are recorded.
   totalPiasters       Int             @map("total_piasters")
+  /// Set once paid by card. Empty means cash at the door.
+  paidAt              DateTime?       @map("paid_at")
+  /// The last Stripe payment page opened for this order.
+  paymentSessionId    String?         @map("payment_session_id")
   createdAt           DateTime        @default(now()) @map("created_at")
   user                User            @relation(fields: [userId], references: [id], onDelete: Restrict)
   items               OrderItem[]

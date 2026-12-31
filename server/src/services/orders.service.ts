@@ -6,6 +6,7 @@ import { findProduct } from '../repositories/products.repository.ts'
 import { findArea, readSettings } from '../repositories/settings.repository.ts'
 import { addStock, deductStock, recordMovement } from '../repositories/stock.repository.ts'
 import { runInTransaction, type Transaction } from '../repositories/transaction.ts'
+import { canPayOnline, settlePayment } from './payments.service.ts'
 import { parseMobile } from './phone.ts'
 import { checkOrderWeight, priceOf } from './weight.ts'
 
@@ -114,11 +115,14 @@ export function cancelMyOrder(userId: number, id: number) {
   return cancelOrder({ id, userId }, ['new'], userId)
 }
 
-export function cancelAnyOrder(adminId: number, id: number) {
+export async function cancelAnyOrder(adminId: number, id: number) {
+  await settlePayment(id)
   return cancelOrder({ id }, ['new', 'preparing', 'out_for_delivery'], adminId)
 }
 
 export async function moveOrder(id: number, to: NextStatus) {
+  // Paid in cash at the door: the card payment page must not stay open.
+  if (to === 'delivered') await settlePayment(id)
   await runInTransaction(async (tx) => {
     if (!(await orders.changeStatus({ id }, [PREVIOUS_STATUS[to]], to, tx))) throw await notNow({ id }, tx)
     if (to !== 'out_for_delivery') return
@@ -139,6 +143,7 @@ export async function recordActualWeight(input: {
 }) {
   const { adminId, orderId, itemId, weightGrams } = input
   if (weightGrams <= 0) throw new AppError('INVALID_REQUEST', 'Le poids doit être supérieur à zéro.')
+  await settlePayment(orderId)
   await runInTransaction(async (tx) => {
     // Changes nothing, but makes a cancellation at the same moment wait for its turn.
     const isPreparing = await orders.changeStatus({ id: orderId }, ['preparing'], 'preparing', tx)
@@ -146,6 +151,9 @@ export async function recordActualWeight(input: {
     const order = await orders.findOrder({ id: orderId }, tx)
     const item = order?.items.find(({ id }) => id === itemId)
     if (!order || !item) throw new AppError('NOT_FOUND', 'Cet article ne fait pas partie de la commande.')
+    if (order.paidAt) {
+      throw new AppError('ORDER_CHANGED', 'La commande est déjà payée en ligne : les poids ne peuvent plus changer.')
+    }
 
     const { productId } = item
     const changeGrams = takenGrams(item) - weightGrams
@@ -281,6 +289,8 @@ function toOrderView(order: Order) {
     totalPiasters: order.totalPiasters,
     /** Until everything is weighed the total is an estimate. */
     isTotalFinal: order.items.every((item) => item.actualWeightGrams !== null),
+    paidAt: order.paidAt,
+    canPayOnline: canPayOnline(order),
     items: order.items.map((item) => ({
       id: item.id,
       name: `${item.categoryName} ${item.variantName}`,

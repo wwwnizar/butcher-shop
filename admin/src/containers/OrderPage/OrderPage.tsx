@@ -43,11 +43,20 @@ export function OrderPage() {
       <ul className={styles.items}>
         {order.items.map((item) => (
           <OrderItemRow key={item.id} item={item}>
-            {order.status === 'preparing' && <ItemWeightForm item={item} />}
+            {order.status === 'preparing' && !order.paidAt && <ItemWeightForm item={item} />}
           </OrderItemRow>
         ))}
       </ul>
       <OrderTotals order={order} />
+      {order.paidAt && (
+        <p>
+          <strong>
+            {order.status === 'cancelled'
+              ? 'Payée par carte puis annulée : remboursez le client depuis Stripe.'
+              : 'Payée par carte : rien à encaisser à la livraison.'}
+          </strong>
+        </p>
+      )}
       {result?.error && !isPending && <ErrorMessage>{result.error}</ErrorMessage>}
       {needsWeights && <p>Enregistrez le poids réel de chaque produit ; vous pourrez ensuite envoyer la commande en livraison.</p>}
       {next && (
@@ -73,7 +82,9 @@ export function OrderPage() {
         <Dialog title={`Commande n° ${order.id} livrée ?`} onClose={close}>
           <Form method="post" onSubmit={close} className={styles.question}>
             <input type="hidden" name="status" value="delivered" />
-            <p>Montant : {formatMoney(order.totalPiasters)}. La commande ne pourra plus être annulée ni modifiée.</p>
+            <p>
+              {order.paidAt ? 'Déjà payée par carte' : 'À encaisser'} : {formatMoney(order.totalPiasters)}. La commande ne pourra plus être annulée ni modifiée.
+            </p>
             <FormActions>
               <Button type="submit">Oui, elle est livrée</Button>
               <Button variant="secondary" onClick={close}>
@@ -88,6 +99,7 @@ export function OrderPage() {
           <Form method="post" onSubmit={close} className={styles.question}>
             <input type="hidden" name="cancel" value="yes" />
             <p>Les quantités seront remises en stock et la commande ne pourra pas être rétablie.</p>
+            {order.paidAt && <p>Le client a déjà payé : vous devrez le rembourser depuis Stripe.</p>}
             <FormActions>
               <Button type="submit">Oui, l’annuler</Button>
               <Button variant="secondary" onClick={close}>

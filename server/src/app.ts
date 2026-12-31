@@ -9,6 +9,7 @@ import { authRoutes } from './routes/auth.routes.ts'
 import { healthRoutes } from './routes/health.routes.ts'
 import { imagesRoutes } from './routes/images.routes.ts'
 import { ordersRoutes } from './routes/orders.routes.ts'
+import { paymentsRoutes } from './routes/payments.routes.ts'
 import { storeRoutes } from './routes/store.routes.ts'
 
 export const app = express()
@@ -22,6 +23,9 @@ app.use('/api/health', healthRoutes)
 app.use('/api/images', imagesRoutes)
 // Before anything else reads the request: every path below it is for admins only.
 app.use('/api/admin', requireUser, requireAdmin)
+
+// Before the JSON reader: Stripe signs the exact bytes it sends.
+app.use('/api/payments', paymentsRoutes)
 
 app.use(express.json({ reviver: refuseNullCharacters }))
 app.use('/api/auth', authRoutes)
