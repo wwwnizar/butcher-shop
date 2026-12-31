@@ -21,7 +21,7 @@ Le suivi de tout le travail. Chaque tâche a un numéro fixe (`T01`, `T02`, ...)
 | [T15](T15-launch.md) | Lancement | To Do | 2026-12-29 |
 | [T16](T16-demo.md) | Version de démonstration | Verified | 2026-12-29 |
 | [T17](T17-francais-france.md) | Passage au français et à la France | In Progress | 2026-12-31 |
-| [T18](T18-payment.md) | Paiement en ligne | To Do | 2026-12-31 |
+| [T18](T18-payment.md) | Paiement en ligne | Implemented | 2026-12-31 |
 
 ## Le chemin vers le lancement
 
