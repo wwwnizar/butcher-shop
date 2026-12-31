@@ -13,16 +13,16 @@ export function OrdersPage() {
   if (orders.length === 0) {
     return (
       <PageMessage>
-        <title>أوردراتي | كيلو وربع</title>
-        <h1>لسه ما طلبتش حاجة</h1>
-        <ButtonLink to="/">شوف الأصناف</ButtonLink>
+        <title>Mes commandes | Kilo et Quart</title>
+        <h1>Vous n’avez pas encore commandé</h1>
+        <ButtonLink to="/">Voir les produits</ButtonLink>
       </PageMessage>
     )
   }
   return (
     <>
-      <title>أوردراتي | كيلو وربع</title>
-      <h1>أوردراتي</h1>
+      <title>Mes commandes | Kilo et Quart</title>
+      <h1>Mes commandes</h1>
       <ul className={styles.list}>
         {orders.map((order) => (
           <OrderCard key={order.id} order={order} />
@@ -30,7 +30,7 @@ export function OrdersPage() {
       </ul>
       {nextBefore !== null && (
         <ButtonLink variant="secondary" to={`?before=${nextBefore}`}>
-          أوردرات أقدم
+          Commandes plus anciennes
         </ButtonLink>
       )}
     </>

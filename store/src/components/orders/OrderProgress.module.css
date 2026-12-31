@@ -1,6 +1,6 @@
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -48,6 +48,14 @@
 .step[aria-current='step'] {
   font-weight: 700;
   color: var(--color-brand);
+}
+
+/* So that "En préparation" fits its column on narrow phones. */
+@media (width < 30rem) {
+  .step {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .cancelled {

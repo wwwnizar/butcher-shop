@@ -11,7 +11,7 @@ type Props = { item: CartItem; onWeightChange: (grams: number) => void; onRemove
 
 export function CartRow({ item, onWeightChange, onRemove }: Props) {
   const { product, weightGrams, pricePiasters, problem } = item
-  const name = product ? nameOf(product) : 'صنف مبقاش موجود'
+  const name = product ? nameOf(product) : 'Article indisponible'
   return (
     <li className={styles.row}>
       {product && (
@@ -21,12 +21,12 @@ export function CartRow({ item, onWeightChange, onRemove }: Props) {
       )}
       <div className={styles.details}>
         <h2 className={styles.name}>{name}</h2>
-        {problem === 'gone' && <p className={styles.problem}>مبقاش متاح. امسحه عشان تكمل.</p>}
+        {problem === 'gone' && <p className={styles.problem}>Ce produit n’est plus disponible. Retirez-le pour continuer.</p>}
         {problem === 'short' && product && (
           <p className={styles.problem}>
-            طلبت {formatWeight(weightGrams)}، والمتاح دلوقتي {formatWeight(product.availableGrams)}.{' '}
+            Vous avez demandé {formatWeight(weightGrams)}, mais il ne reste que {formatWeight(product.availableGrams)}.{' '}
             <button type="button" className={styles.fix} onClick={() => onWeightChange(product.availableGrams)}>
-              خد المتاح
+              Prendre le reste
             </button>
           </p>
         )}
@@ -35,14 +35,14 @@ export function CartRow({ item, onWeightChange, onRemove }: Props) {
       <div className={styles.actions}>
         {problem === null && product && (
           <WeightPicker
-            label={`وزن ${name}`}
+            label={`Poids\u00a0: ${name}`}
             weightGrams={weightGrams}
             maxGrams={product.availableGrams}
             onWeightChange={onWeightChange}
           />
         )}
-        <Button variant="secondary" aria-label={`امسح ${name}`} onClick={onRemove}>
-          امسح
+        <Button variant="secondary" aria-label={`Retirer ${name} du panier`} onClick={onRemove}>
+          Retirer
         </Button>
       </div>
     </li>

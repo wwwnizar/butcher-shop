@@ -14,7 +14,7 @@ export function Select({ label, options, ...props }: Props) {
       <label htmlFor={id}>{label}</label>
       <select defaultValue="" {...props} id={id} className={styles.input}>
         <option value="" disabled>
-          اختار…
+          Choisissez…
         </option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>

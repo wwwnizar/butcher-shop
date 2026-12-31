@@ -14,17 +14,17 @@ export function ProductFormPage() {
   if (!product && (categories.length === 0 || variants.length === 0)) {
     return (
       <PageMessage>
-        <title>صنف جديد | كيلو وربع</title>
-        <h1>ضيف الكتالوج الأول</h1>
-        <p>الصنف بيتركب من كاتيجوري وفاريشن، فمحتاج واحد على الأقل من كل نوع.</p>
-        <ButtonLink to="/catalog">افتح الكتالوج</ButtonLink>
+        <title>Nouveau produit | Kilo et Quart</title>
+        <h1>Complétez d’abord le catalogue</h1>
+        <p>Un produit associe une catégorie et une découpe : il en faut au moins une de chaque.</p>
+        <ButtonLink to="/catalog">Ouvrir le catalogue</ButtonLink>
       </PageMessage>
     )
   }
-  const title = product ? `${product.category.name} ${product.variant.name}` : 'صنف جديد'
+  const title = product ? `${product.category.name} ${product.variant.name}` : 'Nouveau produit'
   return (
     <>
-      <title>{`${title} | كيلو وربع`}</title>
+      <title>{`${title} | Kilo et Quart`}</title>
       <h1>{title}</h1>
       <ProductForm
         product={product}

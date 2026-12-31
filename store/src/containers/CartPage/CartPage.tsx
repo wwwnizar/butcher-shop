@@ -18,16 +18,16 @@ export function CartPage() {
   if (items.length === 0) {
     return (
       <PageMessage>
-        <title>السلة | كيلو وربع</title>
-        <h1>سلتك فاضية</h1>
-        <ButtonLink to="/">شوف الأصناف</ButtonLink>
+        <title>Panier | Kilo et Quart</title>
+        <h1>Votre panier est vide</h1>
+        <ButtonLink to="/">Voir les produits</ButtonLink>
       </PageMessage>
     )
   }
   return (
     <>
-      <title>السلة | كيلو وربع</title>
-      <h1>السلة</h1>
+      <title>Panier | Kilo et Quart</title>
+      <h1>Panier</h1>
       <div className={styles.cart}>
         <ul className={styles.items}>
           {items.map((item) => (
@@ -43,11 +43,11 @@ export function CartPage() {
           {totalPiasters > 0 && (
             <CartTotals itemsPiasters={totalPiasters} deliveryPiasters={info.deliveryFeePiasters} isEstimate />
           )}
-          {!info.ordersOpen && <p>الطلب من الموقع مقفول دلوقتي، وسلتك هتفضل محفوظة.</p>}
-          {info.ordersOpen && !canOrder && <p>راجع الأصناف اللي فيها ملاحظة عشان تكمل.</p>}
-          {info.ordersOpen && canOrder && <ButtonLink to="/checkout">كمل الطلب</ButtonLink>}
+          {!info.ordersOpen && <p>Les commandes en ligne sont fermées pour le moment. Votre panier reste enregistré.</p>}
+          {info.ordersOpen && !canOrder && <p>Vérifiez les produits signalés pour continuer.</p>}
+          {info.ordersOpen && canOrder && <ButtonLink to="/checkout">Passer la commande</ButtonLink>}
           <ButtonLink to="/" variant="secondary">
-            ضيف أصناف تانية
+            Ajouter d’autres produits
           </ButtonLink>
         </div>
       </div>

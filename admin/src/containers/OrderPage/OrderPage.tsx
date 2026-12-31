@@ -28,13 +28,13 @@ export function OrderPage() {
 
   return (
     <div className={styles.page}>
-      <title>{`أوردر رقم ${order.id} | كيلو وربع`}</title>
+      <title>{`Commande n° ${order.id} | Kilo et Quart`}</title>
       <div>
         <Link to="/orders" className={styles.back}>
-          كل الأوردرات
+          Toutes les commandes
         </Link>
         <div className={styles.heading}>
-          <h1>أوردر رقم {order.id}</h1>
+          <h1>Commande n° {order.id}</h1>
           <StatusBadge status={order.status} />
         </div>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
@@ -49,7 +49,7 @@ export function OrderPage() {
       </ul>
       <OrderTotals order={order} />
       {result?.error && !isPending && <ErrorMessage>{result.error}</ErrorMessage>}
-      {needsWeights && <p>سجل الوزن الفعلي لكل صنف، وبعدها تقدر تخرج الأوردر للتوصيل.</p>}
+      {needsWeights && <p>Enregistrez le poids réel de chaque produit ; vous pourrez ensuite envoyer la commande en livraison.</p>}
       {next && (
         <FormActions>
           {next.status === 'delivered' ? (
@@ -65,33 +65,33 @@ export function OrderPage() {
             </Form>
           )}
           <Button variant="secondary" disabled={isPending} onClick={() => setQuestion('cancel')}>
-            إلغاء الأوردر
+            Annuler la commande
           </Button>
         </FormActions>
       )}
       {next?.status === 'delivered' && question === 'delivered' && (
-        <Dialog title={`أوردر رقم ${order.id} اتسلم؟`} onClose={close}>
+        <Dialog title={`Commande n° ${order.id} livrée ?`} onClose={close}>
           <Form method="post" onSubmit={close} className={styles.question}>
             <input type="hidden" name="status" value="delivered" />
-            <p>المبلغ {formatMoney(order.totalPiasters)}. بعد كده مش هينفع يتلغى أو يتعدل.</p>
+            <p>Montant : {formatMoney(order.totalPiasters)}. La commande ne pourra plus être annulée ni modifiée.</p>
             <FormActions>
-              <Button type="submit">أيوه، اتسلم</Button>
+              <Button type="submit">Oui, elle est livrée</Button>
               <Button variant="secondary" onClick={close}>
-                لسه
+                Pas encore
               </Button>
             </FormActions>
           </Form>
         </Dialog>
       )}
       {next && question === 'cancel' && (
-        <Dialog title={`تلغي أوردر رقم ${order.id}؟`} onClose={close}>
+        <Dialog title={`Annuler la commande n° ${order.id} ?`} onClose={close}>
           <Form method="post" onSubmit={close} className={styles.question}>
             <input type="hidden" name="cancel" value="yes" />
-            <p>الكمية هترجع للمخزون، ومش هينفع ترجع الأوردر.</p>
+            <p>Les quantités seront remises en stock et la commande ne pourra pas être rétablie.</p>
             <FormActions>
-              <Button type="submit">أيوه، الغيه</Button>
+              <Button type="submit">Oui, l’annuler</Button>
               <Button variant="secondary" onClick={close}>
-                لأ، سيبه
+                Non, la garder
               </Button>
             </FormActions>
           </Form>

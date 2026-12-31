@@ -11,12 +11,12 @@ export function OrderCard({ order }: { order: Order }) {
       <div className={styles.heading}>
         <h2 className={styles.number}>
           <Link to={`/orders/${order.id}`} className={styles.link}>
-            أوردر رقم {order.id}
+            Commande n°&nbsp;{order.id}
           </Link>
         </h2>
         <span className={styles.status}>{STATUS_LABELS[order.status]}</span>
       </div>
-      <p>{order.items.map(({ name }) => name).join('، ')}</p>
+      <p>{order.items.map(({ name }) => name).join(', ')}</p>
       <p className={styles.details}>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
         <strong>{formatMoney(order.totalPiasters)}</strong>

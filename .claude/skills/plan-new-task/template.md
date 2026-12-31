@@ -1,61 +1,61 @@
-# TXX: عنوان التاسك
+# TXX : Titre de la tâche
 
 | | |
 | --- | --- |
-| **الحالة** | To Do |
-| **الجزء** | Backend / Store / Admin / Infra |
-| **الـ branch** | `tXX-short-name` |
-| **المواصفات** | لينكات للأقسام المعنية في `docs` |
-| **محتاجة قبلها** | تاسكات تانية، أو «مفيش» |
+| **Statut** | To Do |
+| **Partie** | Backend / Store / Admin / Infra |
+| **Branche** | `tXX-short-name` |
+| **Spécifications** | liens vers les sections concernées de `docs` |
+| **Dépend de** | d'autres tâches, ou « Rien » |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-النتيجة في جملتين أو تلاتة، من وجهة نظر اللي هيستخدمها.
+Le résultat en deux ou trois phrases, du point de vue de la personne qui l'utilisera.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
 - ...
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- ... والسبب
+- ... et la raison
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** إيه اللي ناقص أو غلط دلوقتي؟
+**Le problème :** qu'est-ce qui manque ou ne va pas aujourd'hui ?
 
-**ليه دي مشكلة؟** مين بيتأثر، وإيه اللي بيحصل لو ما عملناهاش؟
+**Pourquoi c'est un problème :** qui est touché, et que se passe-t-il si on ne le fait pas ?
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **اسم الخطوة:** إيه اللي بيتعمل، وفين (الطبقة أو الـ container أو الملف).
+1. **Nom de l'étape :** ce qu'on fait, et où (couche, container ou fichier).
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-أسئلة لصاحب المشروع بس. لو مفيش، اكتب «مفيش».
+Des questions pour le propriétaire du projet uniquement. S'il n'y en a pas, écrire « Aucune ».
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| ... | ... والسبب | مستني |
+| ... | ... et la raison | En attente |
 
-## القرارات التقنية
+## Décisions techniques
 
-قرارات اتاخدت في التاسك دي ومش مكتوبة في `docs`. لو مفيش، اكتب «مفيش».
+Décisions prises dans cette tâche et absentes de `docs`. S'il n'y en a pas, écrire « Aucune ».
 
-- **القرار:** السبب.
+- **La décision :** la raison.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [ ] حاجة تتجرب ونتيجتها أيوه أو لأ.
+- [ ] Quelque chose qui se teste et se répond par oui ou non.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] حاجة تتشاف على الموقع اللايف.
+- [ ] Quelque chose qui se voit sur le site en ligne.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| YYYY-MM-DD | To Do | الخطة اتكتبت |
+| YYYY-MM-DD | To Do | Plan rédigé |

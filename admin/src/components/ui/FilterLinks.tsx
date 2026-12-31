@@ -14,7 +14,7 @@ export function FilterLinks({ label, param, options, selectedId }: Props) {
   return (
     <nav aria-label={label} className={styles.filter}>
       <Link to="?" className={styles.option} aria-current={selectedId === null}>
-        الكل
+        Tout
       </Link>
       {options.map(({ id, name }) => (
         <Link key={id} to={`?${param}=${id}`} className={styles.option} aria-current={selectedId === String(id)}>

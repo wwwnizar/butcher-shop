@@ -1,7 +1,7 @@
-const format = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+const format = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'medium',
   timeStyle: 'short',
-  timeZone: 'Africa/Cairo',
+  timeZone: 'Europe/Paris',
 })
 
 /** The shop's time, wherever the browser is. */

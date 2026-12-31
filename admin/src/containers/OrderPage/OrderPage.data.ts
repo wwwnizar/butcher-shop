@@ -16,7 +16,7 @@ export async function orderAction({ request, params }: ActionFunctionArgs) {
   try {
     if (form.has('itemId')) {
       const weightGrams = parseKilos(readText(form, 'weight'))
-      if (!weightGrams) return formError('اكتب الوزن بالكيلو وأكبر من صفر. مثلًا 1.25')
+      if (!weightGrams) return formError('Saisissez un poids en kg supérieur à zéro. Par exemple : 1,25')
       await saveItemWeight(id, readText(form, 'itemId'), weightGrams)
     } else if (form.has('cancel')) {
       await cancelOrder(id)

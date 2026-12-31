@@ -1,76 +1,76 @@
-# T15: الإطلاق
+# T15 : Lancement
 
 | | |
 | --- | --- |
-| **الحالة** | To Do |
-| **الجزء** | Store + Infra |
-| **الـ branch** | `t15-launch` |
-| **المواصفات** | [product.md](../product.md) كله، وخصوصًا شروط القبول |
-| **محتاجة قبلها** | [T13](T13-order-alerts.md) و[T14](T14-production-readiness.md) |
+| **Statut** | To Do |
+| **Partie** | Store + Infra |
+| **Branche** | `t15-launch` |
+| **Spécifications** | [product.md](../product.md) en entier, surtout les critères d'acceptation |
+| **Dépend de** | [T13](T13-order-alerts.md) et [T14](T14-production-readiness.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-المتجر يفتح لعملاء حقيقيين: محتوى كامل، وسياسات واضحة، ومشوار متجرب من أول التصفح لحد التسليم، وأول أوردر حقيقي وصل.
+La boutique ouvre aux vrais clients : contenu complet, politiques claires, parcours testé de la consultation à la remise, et première vraie commande reçue.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- صفحة السياسات: الوزن التقريبي، والإلغاء، والاستلام، والخصوصية.
-- شكل اللينك لما يتبعت على واتساب، ومنع الأدمن من نتايج البحث.
-- تجربة المشوار كله، وبعدها فتح الطلب.
+- Une page de politiques : poids approximatif, annulation, réception et confidentialité.
+- L'aperçu du lien partagé sur WhatsApp, et l'exclusion de l'admin des résultats de recherche.
+- L'essai de tout le parcours, puis l'ouverture des commandes.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- دومين خاص: القرار نبدأ بالعنوان الحالي. خطوات التغيير في README المشروع.
-- الإحصائيات: تاسك بعد الإطلاق.
+- Un domaine propre : la décision est de commencer avec l'adresse actuelle. Les étapes du changement sont dans le README du projet.
+- Les statistiques : une tâche après le lancement.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** كل جزء اتجرب لوحده، والطلب لسه مقفول، والعميل مش عارف سياسة المحل.
+**Le problème :** chaque partie a été testée seule, les commandes sont fermées et le client ignore la politique du magasin.
 
-**ليه دي مشكلة؟** المشاكل اللي بين الأجزاء ما بتظهرش غير في المشوار الكامل، ولو أول عميل هو اللي لقاها مش هيرجع. والعميل اللي ما يعرفش إن الوزن بيفرق أو إنه يقدر يلغي امتى، هيختلف مع المحل على الباب.
+**Pourquoi c'est un problème :** les défauts entre les parties n'apparaissent que dans le parcours complet ; si le premier client les trouve, il ne reviendra pas. Un client qui ignore que le poids varie ou jusqu'à quand il peut annuler sera en désaccord avec le magasin sur le pas de sa porte.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-0. **قفل نسخة العرض:** `DEMO_ACCOUNTS: "false"`، ومسح الأصناف والأوردرات والحسابات التجريبية بموافقة صاحب المشروع. التفاصيل في [T16](T16-demo.md).
-1. **السياسات:** container `PoliciesPage` في المتجر، ولينك من الـ footer ومن صفحة التأكيد. النص بيتكتب من قواعد `product.md`، وصاحب المشروع بيراجعه.
-2. **بيانات الصفحة:** عنوان ووصف وصورة مشاركة في `store/index.html`، وأيقونة للموبايل، و`robots.txt` في التطبيقين، والأدمن `noindex`.
-3. **المشوار الكامل:** على الـ images النهائية محليًا: تسجيل، وسلة، وطلب، ووزن، وتوصيل، وتسليم. وبعده مشوار الإلغاء ومشوار رفض الاستلام.
-4. **المحتوى الحقيقي:** صاحب المشروع يراجع الأصناف والأسعار والصور والمخزون والمناطق والرسم.
-5. **أول أوردر لايف:** صاحب المشروع يفتح الطلب من الأدمن، ويعمل أوردر حقيقي من موبايله، ويمشيه لحد التسليم.
-6. **القرار:** لو كله سليم الطلب بيفضل مفتوح. لو في مشكلة، بيتقفل من نفس الزرار.
+0. **Fermer la version de démonstration :** `DEMO_ACCOUNTS: "false"`, et suppression des produits, commandes et comptes de démonstration avec l'accord du propriétaire du projet. Détails dans [T16](T16-demo.md).
+1. **Politiques :** un container `PoliciesPage` dans la boutique, lié depuis le footer et la page de confirmation. Le texte est écrit d'après les règles de `product.md` et relu par le propriétaire du projet.
+2. **Métadonnées :** titre, description et image de partage dans `store/index.html`, icône mobile, `robots.txt` dans les deux applications, admin en `noindex`.
+3. **Parcours complet :** sur les images finales en local : inscription, panier, commande, pesée, livraison, remise. Puis le parcours d'annulation et celui du refus à la livraison.
+4. **Contenu réel :** le propriétaire du projet relit les produits, prix, images, stock, zones et frais.
+5. **Première commande en ligne :** le propriétaire du projet ouvre les commandes depuis l'admin, passe une vraie commande depuis son mobile et la mène jusqu'à la remise.
+6. **Décision :** si tout va bien, les commandes restent ouvertes. Sinon, on les ferme avec le même bouton.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| هنطلق على أنهي عنوان؟ | دومين خاص | العنوان الحالي (2026-12-29) |
+| Sur quelle adresse lance-t-on ? | Un domaine propre | L'adresse actuelle (2026-12-29) |
 
-مفيش أسئلة مستنية. نص السياسات محتاج موافقة صاحب المشروع قبل النشر، وده شرط قبول تحت.
+Aucune question en attente. Le texte des politiques doit être validé par le propriétaire du projet avant le déploiement ; c'est un critère d'acceptation ci-dessous.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **فتح الطلب بإيد صاحب المشروع:** هو اللي هيستقبل الأوردرات، وده تغيير على الـ production.
-- **أول أوردر حقيقي مش تجريبي:** بضاعة وتسليم فعلي، عشان المخزون والمبيعات يفضلوا صح.
+- **L'ouverture des commandes est faite par le propriétaire du projet :** c'est lui qui recevra les commandes, et c'est un changement en production.
+- **La première commande est réelle, pas un test :** marchandise et remise effectives, pour que le stock et les ventes restent justes.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [ ] صاحب المشروع وافق على نص السياسات.
-- [ ] المشاوير الثلاثة نجحت على الـ images النهائية من عرض 360 للعميل ومن 768 للأدمن، ومجموع الحركات بيساوي الرصيد في الآخر.
-- [ ] كل شروط القبول في `product.md` و`auth.md` و`architecture.md` متعلم عليها، ما عدا الإحصائيات.
-- [ ] الأدمن وصفحات الحساب والأوردرات مش بتتفهرس.
-- [ ] المتجر سليم على Safari في iPhone وChrome في Android.
+- [ ] Le propriétaire du projet a validé le texte des politiques.
+- [ ] Les trois parcours réussissent sur les images finales, à partir de 360 de large pour le client et de 768 pour l'administrateur, et la somme des mouvements égale le solde à la fin.
+- [ ] Tous les critères d'acceptation de `product.md`, `auth.md` et `architecture.md` sont cochés, sauf les statistiques.
+- [ ] L'admin, les pages de compte et de commandes ne sont pas indexés.
+- [ ] La boutique fonctionne sur Safari iPhone et Chrome Android.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] لينك المتجر على واتساب بيظهر بالاسم والوصف والصورة.
-- [ ] كل صنف ظاهر له سعر وصورة ومخزون راجعهم صاحب المشروع.
-- [ ] أول أوردر حقيقي وصل بصوت على جهاز المحل، واتوزن، واتسلم، والعميل شاف الإجمالي النهائي.
-- [ ] الطلب مفتوح، والمراقبة ناجحة 24 ساعة بعد الفتح.
+- [ ] Le lien de la boutique sur WhatsApp affiche le nom, la description et l'image.
+- [ ] Chaque produit visible a un prix, une image et un stock vérifiés par le propriétaire du projet.
+- [ ] La première vraie commande a sonné sur l'appareil du magasin, a été pesée, remise, et le client a vu le total final.
+- [ ] Les commandes sont ouvertes et la surveillance réussit 24 heures après l'ouverture.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
+| 2026-12-29 | To Do | Plan rédigé |

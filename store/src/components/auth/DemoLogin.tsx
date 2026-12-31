@@ -8,21 +8,21 @@ type Props = { account: { email: string; password: string }; isPending: boolean 
 export function DemoLogin({ account, isPending }: Props) {
   return (
     <Form method="post" replace className={styles.demo}>
-      <h2 className={styles.title}>حساب تجريبي</h2>
+      <h2 className={styles.title}>Compte de démonstration</h2>
       <dl className={styles.details}>
-        <dt>الإيميل</dt>
+        <dt>E-mail</dt>
         <dd>
-          <bdi dir="ltr">{account.email}</bdi>
+          {account.email}
         </dd>
-        <dt>الباسورد</dt>
+        <dt>Mot de passe</dt>
         <dd>
-          <bdi dir="ltr">{account.password}</bdi>
+          {account.password}
         </dd>
       </dl>
       <input type="hidden" name="email" value={account.email} />
       <input type="hidden" name="password" value={account.password} />
       <Button type="submit" variant="secondary" isPending={isPending}>
-        ادخل بالحساب التجريبي
+        Utiliser le compte démo
       </Button>
     </Form>
   )

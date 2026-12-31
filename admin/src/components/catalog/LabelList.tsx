@@ -10,11 +10,11 @@ export function LabelList({ labels, onEdit, onDelete }: Props) {
       {labels.map((label) => (
         <li key={label.id} className={styles.item}>
           <span className={styles.name}>{label.name}</span>
-          <Button variant="secondary" aria-label={`تعديل ${label.name}`} onClick={() => onEdit(label)}>
-            تعديل
+          <Button variant="secondary" aria-label={`Modifier ${label.name}`} onClick={() => onEdit(label)}>
+            Modifier
           </Button>
-          <Button variant="secondary" aria-label={`مسح ${label.name}`} onClick={() => onDelete(label)}>
-            مسح
+          <Button variant="secondary" aria-label={`Supprimer ${label.name}`} onClick={() => onDelete(label)}>
+            Supprimer
           </Button>
         </li>
       ))}

@@ -14,6 +14,6 @@ export async function toStoredImage(photo: Buffer) {
       .webp({ quality: 80 })
       .toBuffer()
   } catch {
-    throw new AppError('INVALID_REQUEST', 'الملف ده مش صورة. اختار صورة JPEG أو PNG أو WebP.')
+    throw new AppError('INVALID_REQUEST', 'Ce fichier n’est pas une image. Choisissez une photo JPEG, PNG ou WebP.')
   }
 }

@@ -1,35 +1,35 @@
-# كيلو وربع
+# Kilo et Quart
 
-متجر أونلاين لبيع اللحمة بأنواعها. «كيلو وربع» هو اسم البراند، و`butcher-shop` هو اسم فولدر المشروع.
+Boutique en ligne de viande, en France, pour des clients français. « Kilo et Quart » est le nom de la marque, `butcher-shop` celui du dossier du projet.
 
-المشروع لسه في البداية: الهيكل جاهز وفاضي. مواصفات المنتج والقرارات التقنية في [`docs`](docs/README.md).
+Les spécifications du produit et les décisions techniques sont dans [`docs`](docs/README.md).
 
-## الهيكل
+## Structure
 
-| الجزء | الدور | التقنية | العنوان أثناء التطوير |
+| Partie | Rôle | Technologie | Adresse en développement |
 | --- | --- | --- | --- |
-| `store` | المتجر اللي العميل بيشوفه | React + Vite | http://localhost:5173 |
-| `admin` | إدارة المتجر: المنتجات والكتالوج | React + Vite | http://localhost:5174 |
-| `server` | الـ API اللي بيستخدمه الـ store والـ admin | Express | http://localhost:3000 |
-| `db` | قاعدة البيانات | PostgreSQL 19 | `localhost:5433` |
+| `store` | La boutique que voit le client | React + Vite | http://localhost:5173 |
+| `admin` | La gestion de la boutique : produits et catalogue | React + Vite | http://localhost:5174 |
+| `server` | L'API utilisée par `store` et `admin` | Express | http://localhost:3000 |
+| `db` | La base de données | PostgreSQL 19 | `localhost:5433` |
 
-كل الكود TypeScript. أي request من الـ store أو الـ admin يبدأ بـ `/api` بيتحوّل للسيرفر، والسيرفر بس هو اللي بيكلّم قاعدة البيانات.
+Tout le code est en TypeScript. Toute requête de `store` ou `admin` qui commence par `/api` est transmise au serveur, et seul le serveur parle à la base de données.
 
-## التطوير
+## Développement
 
 ```bash
 docker compose -f docker-compose.dev.yml up
 ```
 
-أي تعديل في الكود بيظهر على طول. بعد إضافة package جديدة، اعمل restart للـ service بتاعتها:
+Toute modification du code est prise en compte immédiatement. Après l'ajout d'un nouveau package, redémarrez le service concerné :
 
 ```bash
 docker compose -f docker-compose.dev.yml restart server
 ```
 
-### تغيير شكل قاعدة البيانات
+### Modifier le schéma de la base de données
 
-في التطوير، السيرفر بيطبق الـ migrations الموجودة كل ما الـ service بتاعته تبدأ. لو ما قدرش، بيكتب `WARNING` في الـ logs ويكمل. لعمل migration جديدة، عدّل `server/src/data/contract.prisma`، وبعدها بالترتيب:
+En développement, le serveur applique les migrations existantes à chaque démarrage de son service. S'il n'y arrive pas, il écrit un `WARNING` dans les logs et continue. Pour créer une nouvelle migration, modifiez `server/src/data/contract.prisma`, puis, dans l'ordre :
 
 ```bash
 docker compose -f docker-compose.dev.yml exec server npx prisma contract emit
@@ -39,27 +39,27 @@ docker compose -f docker-compose.dev.yml exec server npx prisma contract emit
 docker compose -f docker-compose.dev.yml exec server npx prisma migration plan --name add_something
 ```
 
-راجع الـ SQL اللي ظهر، وبعدها طبقها:
+Relisez le SQL affiché, puis appliquez-le :
 
 ```bash
 docker compose -f docker-compose.dev.yml exec server npx prisma db migrate
 ```
 
-كل الملفات اللي اتغيرت في `server/migrations` و`server/src/data` بتدخل الـ git. القواعد في [`docs/backend.md`](docs/backend.md).
+Tous les fichiers modifiés dans `server/migrations` et `server/src/data` sont commités dans git. Les règles sont dans [`docs/backend.md`](docs/backend.md).
 
-### حساب الأدمن
+### Compte administrateur
 
-الأدمن بيدخل بالإيميل والباسورد، ومفيش صفحة بتعمل حساب أدمن. الأمر ده بيعمله، وبيسأل عن الباسورد من غير ما يظهر:
+L'administrateur se connecte avec son e-mail et son mot de passe, et aucune page ne permet de créer un compte administrateur. La commande suivante le crée ; elle demande le mot de passe sans l'afficher :
 
 ```bash
-docker compose -f docker-compose.dev.yml exec server node src/scripts/create-admin.ts --name "الاسم" --email "name@example.com"
+docker compose -f docker-compose.dev.yml exec server node src/scripts/create-admin.ts --name "Nom" --email "name@example.com"
 ```
 
-لو الإيميل موجود، نفس الأمر بيخليه أدمن بالباسورد الجديد وبيقفل كل جلساته. وده الحل لو الأدمن نسي الباسورد.
+Si l'e-mail existe déjà, la même commande en fait un administrateur avec le nouveau mot de passe et ferme toutes ses sessions. C'est la solution si l'administrateur a oublié son mot de passe.
 
-## فحص الكود
+## Vérification du code
 
-في كل فولدر من الثلاثة:
+Dans chacun des trois dossiers :
 
 ```bash
 npm run typecheck
@@ -67,59 +67,59 @@ npm run lint
 npm run build
 ```
 
-اختبارات السيرفر محتاجة PostgreSQL، فبتتشغل جوه بيئة التطوير. بتعمل قاعدة مؤقتة وتمسحها، وبيانات التطوير ما بتتأثرش:
+Les tests du serveur ont besoin de PostgreSQL ; ils s'exécutent donc dans l'environnement de développement. Ils créent une base temporaire puis la suppriment, sans toucher aux données de développement :
 
 ```bash
 docker compose -f docker-compose.dev.yml exec server npm test
 ```
 
-## النشر على Hostinger
+## Déploiement sur Hostinger
 
-كل push على `main` بيتنشر تلقائيًا على الـ VPS عن طريق GitHub Actions (`.github/workflows/ci-cd.yml`):
+Chaque push sur `main` est déployé automatiquement sur le VPS par GitHub Actions (`.github/workflows/ci-cd.yml`) :
 
-1. **فحص:** `typecheck` و`lint` لكل جزء، واختبارات السيرفر على PostgreSQL.
-2. **تجربة:** بناء الـ images وتطبيق الـ migrations على قاعدة فاضية، وتشغيل المشروع كله في Docker، والتأكد إن المتجر والـ API وقاعدة البيانات شغالين.
-3. **نشر:** رفع الـ images على GitHub Container Registry، وتحديث قاعدة البيانات ثم تشغيل النسخة الجديدة على الـ VPS بـ `deploy/deploy.sh`.
-4. **تأكيد:** فحص الموقع الحقيقي من بره بعد النشر.
+1. **Vérification :** `typecheck` et `lint` pour chaque partie, et les tests du serveur sur PostgreSQL.
+2. **Essai :** construction des images et application des migrations sur une base vide, démarrage de tout le projet dans Docker, et contrôle que la boutique, l'API et la base de données fonctionnent.
+3. **Déploiement :** publication des images sur GitHub Container Registry, mise à jour de la base de données, puis démarrage de la nouvelle version sur le VPS avec `deploy/deploy.sh`.
+4. **Confirmation :** vérification du vrai site depuis l'extérieur après le déploiement.
 
-لو أي خطوة فشلت، النشر بيقف. ولو النسخة الجديدة ما اشتغلتش على السيرفر، النسخة اللي قبلها بترجع لوحدها. الـ pull request بيعمل الفحص والتجربة بس. تعديل ملفات `.md` لوحدها ما بيعملش نشر.
+Si une étape échoue, le déploiement s'arrête. Si la nouvelle version ne démarre pas sur le serveur, la précédente revient toute seule. Une pull request n'exécute que la vérification et l'essai. La seule modification de fichiers `.md` ne déclenche pas de déploiement.
 
-الـ rollback بيرجّع الكود، مش قاعدة البيانات. ولو عايز ترجع في commit فيه migration، رجّع الكود بس وسيب `server/migrations` وملفات `contract.*` زي ما هي، أو اعمل migration جديدة. لو اتمسحت، النشر هيقف لأن القاعدة أحدث من الكود. لو تحديث القاعدة نفسه فشل، ما بيسيبش أي تغيير، وتفاصيله في `/docker/butcher-shop/migrate.log` على السيرفر.
+Le rollback restaure le code, pas la base de données. Pour revenir sur un commit qui contient une migration, annulez seulement le code et laissez `server/migrations` et les fichiers `contract.*` tels quels, ou créez une nouvelle migration. S'ils sont supprimés, le déploiement s'arrête car la base est plus récente que le code. Si la mise à jour de la base échoue, elle ne laisse aucune modification ; les détails sont dans `/docker/butcher-shop/migrate.log` sur le serveur.
 
-### على السيرفر
+### Sur le serveur
 
-كل حاجة في `/docker/butcher-shop`. Caddy هو الوحيد المفتوح على الإنترنت (80 و443)، وبيطلّع شهادات HTTPS ويجددها لوحده.
+Tout se trouve dans `/docker/butcher-shop`. Caddy est le seul exposé sur Internet (80 et 443) ; il obtient et renouvelle les certificats HTTPS tout seul.
 
-باسورد قاعدة البيانات اتولد على السيرفر في أول نشر، وموجود في `.env` هناك بس.
+Le mot de passe de la base de données a été généré sur le serveur au premier déploiement et n'existe que dans le `.env` qui s'y trouve.
 
-حساب الأدمن بيتعمل بالأمر ده، ومحتاج terminal عشان يسأل عن الباسورد:
+Le compte administrateur se crée avec la commande suivante, qui nécessite un terminal pour demander le mot de passe :
 
 ```bash
-ssh -t -i ~/.ssh/butcher_shop_deploy root@VPS_HOST 'cd /docker/butcher-shop && docker compose exec server node dist/scripts/create-admin.js --name "الاسم" --email "name@example.com"'
+ssh -t -i ~/.ssh/butcher_shop_deploy root@VPS_HOST 'cd /docker/butcher-shop && docker compose exec server node dist/scripts/create-admin.js --name "Nom" --email "name@example.com"'
 ```
 
-الـ logs بتاعة التطبيق في Docker Manager على hPanel، أو:
+Les logs de l'application sont dans Docker Manager sur hPanel, ou :
 
 ```bash
 ssh -i ~/.ssh/butcher_shop_deploy root@VPS_HOST "cd /docker/butcher-shop && docker compose logs --tail 100"
 ```
 
-### إعدادات GitHub
+### Réglages GitHub
 
-في environment اسمه `production`:
+Dans un environment nommé `production` :
 
-| الاسم | النوع | القيمة |
+| Nom | Type | Valeur |
 | --- | --- | --- |
-| `VPS_SSH_KEY` | secret | المفتاح اللي GitHub بيدخل بيه على السيرفر |
-| `VPS_HOST` | variable | عنوان السيرفر |
-| `VPS_KNOWN_HOSTS` | variable | بصمة السيرفر، ناتج `ssh-keyscan` |
-| `STORE_DOMAIN` | variable | دومين المتجر |
-| `ADMIN_DOMAIN` | variable | دومين الـ admin |
+| `VPS_SSH_KEY` | secret | La clé avec laquelle GitHub se connecte au serveur |
+| `VPS_HOST` | variable | L'adresse du serveur |
+| `VPS_KNOWN_HOSTS` | variable | L'empreinte du serveur, résultat de `ssh-keyscan` |
+| `STORE_DOMAIN` | variable | Le domaine de la boutique |
+| `ADMIN_DOMAIN` | variable | Le domaine de l'admin |
 
-### تغيير الدومين
+### Changer de domaine
 
-1. وجّه الدومين الجديد للـ VPS بـ A record.
-2. غيّر `STORE_DOMAIN` و`ADMIN_DOMAIN` في GitHub.
-3. شغّل الـ workflow من تاب Actions.
+1. Pointez le nouveau domaine vers le VPS avec un enregistrement A.
+2. Modifiez `STORE_DOMAIN` et `ADMIN_DOMAIN` dans GitHub.
+3. Lancez le workflow depuis l'onglet Actions.
 
-قبل الإطلاق الفعلي لازم تسجيل دخول حقيقي للـ admin، وحماية الـ API بتاعته: الباسورد الحالي على صفحة الـ admin بس، و`/api` مفتوح من المتجر.
+Avant le lancement réel, il faut une vraie connexion pour l'admin et la protection de son API : le mot de passe actuel ne porte que sur la page admin, et `/api` est ouvert depuis la boutique.

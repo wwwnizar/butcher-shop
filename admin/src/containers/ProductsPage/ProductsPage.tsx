@@ -14,15 +14,15 @@ export function ProductsPage() {
 
   return (
     <>
-      <title>الأصناف | كيلو وربع</title>
+      <title>Produits | Kilo et Quart</title>
       <div className={styles.heading}>
-        <h1>الأصناف</h1>
-        <ButtonLink to={`/products/new${search}`}>صنف جديد</ButtonLink>
+        <h1>Produits</h1>
+        <ButtonLink to={`/products/new${search}`}>Nouveau produit</ButtonLink>
       </div>
-      {products.length > 0 && <FilterLinks label="فلتر الكاتيجوري" param="category" options={categories} selectedId={categoryId} />}
+      {products.length > 0 && <FilterLinks label="Filtrer par catégorie" param="category" options={categories} selectedId={categoryId} />}
       {shown.length === 0 ? (
         <p className={styles.empty}>
-          {products.length === 0 ? 'لسه مفيش أصناف. ابدأ بزرار «صنف جديد».' : 'مفيش أصناف في الكاتيجوري دي.'}
+          {products.length === 0 ? 'Aucun produit pour le moment. Commencez avec le bouton « Nouveau produit ».' : 'Aucun produit dans cette catégorie.'}
         </p>
       ) : (
         <ul className={styles.list}>

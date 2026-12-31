@@ -1,99 +1,99 @@
-# T02: دخول الأدمن
+# T02 : Connexion de l'administrateur
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Admin |
-| **الـ branch** | `t02-admin-login` |
-| **المواصفات** | [auth.md](../auth.md)، و[database.md](../database.md) (`users` و`sessions`)، و[backend.md](../backend.md)، و[frontend.md](../frontend.md) |
-| **محتاجة قبلها** | [T01](T01-database-catalog.md) تبقى Published |
+| **Statut** | Verified |
+| **Partie** | Backend + Admin |
+| **Branche** | `t02-admin-login` |
+| **Spécifications** | [auth.md](../auth.md), [database.md](../database.md) (`users` et `sessions`), [backend.md](../backend.md), [frontend.md](../frontend.md) |
+| **Dépend de** | [T01](T01-database-catalog.md) au statut Published |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-صاحب الجزارة يدخل على الأدمن بالإيميل والباسورد بتوعه، ويشوف إنه داخل باسمه، ويخرج. وأي طلب على `/api/admin` من غير أدمن داخل بيترفض من السيرفر.
+Le boucher se connecte à l'admin avec son e-mail et son mot de passe, voit qu'il est connecté sous son nom, et se déconnecte. Toute requête sur `/api/admin` sans administrateur connecté est refusée par le serveur.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- جداول `users` و`sessions`.
-- `login` و`logout` و`me`، وحماية كل `/api/admin/*`.
-- أمر على السيرفر بيعمل أول أدمن، وبيغير باسورده لو نسيه.
-- في الأدمن: React Router، وصفحة الدخول، والهيكل اللي كل صفحات الإدارة هتعيش جواه.
+- Tables `users` et `sessions`.
+- `login`, `logout` et `me`, et protection de tout `/api/admin/*`.
+- Une commande serveur qui crée le premier administrateur et change son mot de passe s'il l'oublie.
+- Dans l'admin : React Router, la page de connexion et la structure dans laquelle vivront toutes les pages de gestion.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- تسجيل حساب عميل وشاشات الدخول في المتجر: مش محتاجينهم قبل الأوردرات. الـ endpoint نفسه بيدعم `"app": "store"` من دلوقتي، لأنه واحد للاتنين.
-- إدارة الكتالوج: التاسك اللي بعدها (T03).
-- شيل باسورد Caddy: أول خطوة في T03، بعد ما نتأكد إن الدخول الحقيقي شغال لايف. لحد ساعتها صاحب الجزارة هيكتب باسوردين.
+- Inscription client et écrans de connexion de la boutique : inutiles avant les commandes. L'endpoint accepte déjà `"app": "store"`, puisqu'il est commun aux deux.
+- Gestion du catalogue : tâche suivante (T03).
+- Retirer le mot de passe Caddy : première étape de T03, après avoir vérifié que la vraie connexion fonctionne en ligne. D'ici là, le boucher saisira deux mots de passe.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الأدمن دلوقتي عليه باسورد واحد من Caddy على الصفحة بس، و`/api` مفتوح من دومين المتجر. والسيرفر مش عارف مين اللي بيكلمه.
+**Le problème :** l'admin n'a qu'un mot de passe Caddy sur la page, et `/api` est ouvert depuis le domaine de la boutique. Le serveur ne sait pas qui lui parle.
 
-**ليه دي مشكلة؟** أول ما نضيف إدارة الأصناف، أي حد يعرف عنوان الـ API يقدر يغير الأسعار أو يمسح المخزون من غير ما يعدي على صفحة الأدمن. ومن غير الدخول ده الكتالوج يفضل فاضي، لأن مفيش طريقة آمنة لإضافة أصناف.
+**Pourquoi c'est un problème :** dès qu'on ajoute la gestion des produits, quiconque connaît l'adresse de l'API peut changer les prix ou vider le stock sans passer par la page admin. Sans cette connexion, le catalogue reste vide faute de moyen sûr d'ajouter des produits.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **طبقة الـ data:** `users` و`sessions` في `contract.prisma`، وmigration باسم `auth`.
-2. **الـ repositories:** `users.repository.ts` و`sessions.repository.ts`.
-3. **الـ service:** `auth.service.ts` فيه الدخول، والخروج، والمستخدم الحالي، وعمل الأدمن، وحد المحاولات الغلط. كل قاعدة في `auth.md` معاها اختبار نجاح واختبار رفض.
-4. **الـ middleware:** واحد بيعرف المستخدم من الـ cookie، وواحد بيطلب role `admin` وبيتركب على `/api/admin` كلها مرة واحدة. ومعاهم تحويل أخطاء البيزنس لردود HTTP.
-5. **الـ routes:** `auth.routes.ts` لـ `login` و`logout` و`me`، والتأكد من شكل الطلب بـ Zod.
-6. **أمر الأدمن:** `src/scripts/create-admin.ts` بينادي نفس الـ service. بياخد الاسم والإيميل، ويسأل عن الباسورد من غير ما يظهر على الشاشة.
-7. **أساس الأدمن:** تركيب React Router، و`routes.tsx` بدل `App.tsx`، و`api/client.ts` لكل طلبات السيرفر وأخطائها.
-8. **الـ containers:** `LoginPage`، و`AdminLayout` (اسم المستخدم وزرار الخروج ومكان القايمة)، و`HomePage` بسيطة. الـ loader بتاع `AdminLayout` بينادي `me`، ولو مفيش أدمن داخل بيحول على `/login`.
-9. **الـ components:** `components/auth/LoginForm`، و`Button` و`TextField` في `components/ui` عشان الصفحات الجاية تستخدمهم.
-10. **التوثيق:** أمر الأدمن محليًا وعلى السيرفر في README المشروع.
+1. **Couche data :** `users` et `sessions` dans `contract.prisma`, et une migration nommée `auth`.
+2. **Repositories :** `users.repository.ts` et `sessions.repository.ts`.
+3. **Service :** `auth.service.ts` avec la connexion, la déconnexion, l'utilisateur courant, la création de l'administrateur et la limite des tentatives ratées. Chaque règle de `auth.md` a un test de succès et un test de refus.
+4. **Middleware :** un qui identifie l'utilisateur par le cookie, un qui exige le role `admin`, monté une seule fois sur tout `/api/admin`. Plus la conversion des erreurs métier en réponses HTTP.
+5. **Routes :** `auth.routes.ts` pour `login`, `logout` et `me`, avec validation par Zod.
+6. **Commande administrateur :** `src/scripts/create-admin.ts` appelle le même service. Elle prend le nom et l'e-mail et demande le mot de passe sans l'afficher.
+7. **Socle de l'admin :** installer React Router, `routes.tsx` à la place de `App.tsx`, et `api/client.ts` pour toutes les requêtes au serveur et leurs erreurs.
+8. **Containers :** `LoginPage`, `AdminLayout` (nom de l'utilisateur, bouton de déconnexion et emplacement du menu) et une `HomePage` simple. Le loader d'`AdminLayout` appelle `me` et redirige vers `/login` s'il n'y a pas d'administrateur connecté.
+9. **Components :** `components/auth/LoginForm`, `Button` et `TextField` dans `components/ui` pour les pages suivantes.
+10. **Documentation :** la commande administrateur, en local et sur le serveur, dans le README du projet.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| إيه اللي ييجي بعد T01؟ | دخول الأدمن، لأن إضافة الأصناف محتاجاه | دخول الأدمن (2026-12-29) |
-| الدخول برقم الموبايل ولا بالإيميل؟ | رقم الموبايل، لأنه مطلوب للتوصيل | الإيميل (2026-12-29) |
+| Qu'est-ce qui vient après T01 ? | La connexion de l'administrateur, nécessaire à l'ajout de produits | Connexion de l'administrateur (2026-12-29) |
+| Connexion par mobile ou par e-mail ? | Le mobile, nécessaire à la livraison | L'e-mail (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **مكتبة `bcrypt`:** اتجربت في `node:24-alpine`، والـ hash بقوة 12 بياخد حوالي 0.16 ثانية.
-- **عداد المحاولات الغلط في ذاكرة السيرفر:** عندنا سيرفر واحد. بيتصفر مع إعادة التشغيل، وده مقبول.
-- **عنوان العميل من ورا الـ proxies:** الطلب بيعدي على Caddy وبعده nginx، فـ Express لازم يثق في الاتنين دول بس. من غير كده كل الناس هتبان IP واحد، أو أي حد يقدر يزور عنوانه.
-- **إيميل مش موجود:** السيرفر بيعمل مقارنة bcrypt وهمية، عشان وقت الرد ما يكشفش مين عنده حساب.
-- **IPv6 في شبكة Docker:** كل زوار IPv6 كانوا بيوصلوا بعنوان Docker نفسه، فأي حد كان يقدر يقفل الدخول على صاحب المحل. بقى للـ proxy شبكة تانية (`edge`) فيها IPv6، والعد في IPv6 على شبكة الزائر (/64) لأنه يقدر يغير عنوانه جواها. تغيير الشبكة الموجودة نفسها اتجرب ووقف النشر في النص.
-- **الجلسات المنتهية:** بتتمسح مع أي دخول جديد، من غير job لوحده.
-- **الرجوع بعد الدخول:** بيرجع للصفحة اللي كان رايحها، بشرط تكون path جوه الأدمن نفسه.
+- **Bibliothèque `bcrypt` :** testée dans `node:24-alpine` ; un hash de coût 12 prend environ 0,16 seconde.
+- **Compteur de tentatives ratées en mémoire du serveur :** nous n'avons qu'un serveur. Il est remis à zéro au redémarrage, ce qui est acceptable.
+- **Adresse du client derrière les proxies :** la requête passe par Caddy puis nginx, Express ne doit donc faire confiance qu'à ces deux-là. Sinon tout le monde aurait la même IP, ou n'importe qui pourrait falsifier la sienne.
+- **E-mail inexistant :** le serveur fait une comparaison bcrypt factice, pour que le temps de réponse ne révèle pas qui a un compte.
+- **IPv6 dans le réseau Docker :** tous les visiteurs IPv6 arrivaient avec l'adresse de Docker, n'importe qui pouvait donc bloquer la connexion du propriétaire du magasin. Le proxy a maintenant un second réseau (`edge`) avec IPv6, et le comptage IPv6 porte sur le réseau du visiteur (/64), dans lequel il peut changer d'adresse. Modifier le réseau existant a été essayé et a bloqué le déploiement à mi-chemin.
+- **Sessions expirées :** supprimées à chaque nouvelle connexion, sans job dédié.
+- **Retour après connexion :** vers la page demandée, à condition que ce soit un path interne à l'admin.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] أدمن يدخل ببيانات صح، ويشوف اسمه، والـ refresh ما بيخرجوش.
-- [x] الإيميل بحروف كبيرة أو بمسافة في الآخر بيدخل نفس الحساب.
-- [x] باسورد غلط وإيميل مش موجود بيدوا نفس الرسالة ونفس الـ 401.
-- [x] عميل ببيانات صح على الأدمن ياخد 403 برسالة مفهومة، ومفيش جلسة بتتعمل.
-- [x] نفس حساب الأدمن بـ `"app": "store"` بيدخل.
-- [x] أي path تحت `/api/admin`، حتى لو مش موجود، بيرد 401 للزائر و403 للعميل، من دومين المتجر ومن دومين الأدمن.
-- [x] بعد الخروج، نفس الـ cookie القديمة بترجع 401. والجلسة المنتهية كمان.
-- [x] تغيير role المستخدم من أدمن لعميل بيقفل عليه `/api/admin` من الطلب اللي بعده.
-- [x] المحاولة رقم 11 الغلط خلال 15 دقيقة بترد 429، ومستخدم من IP تاني ما بيتأثرش. متجربة من ورا الـ proxies.
-- [x] باسورد أقل من 8 حروف أو أكتر من 72 byte بيترفض في أمر الأدمن.
-- [x] أمر الأدمن لإيميل موجود بيغير الباسورد وبيقفل كل جلساته القديمة.
-- [x] الباسورد والـ token مش موجودين مقروئين في القاعدة أو الـ logs.
-- [x] فتح صفحة جوه الأدمن من غير دخول بيحول على `/login`، وبعد الدخول بيرجع لها. ولينك رجوع لموقع بره بيتجاهل.
-- [x] صفحة الدخول: زرار مقفول أثناء الإرسال، ورسالة واضحة لو السيرفر واقف، والإيميل بيفضل مكتوب بعد الغلط.
-- [x] الصفحات سليمة على 360 و390 و768 و1280، وبالكيبورد، ومدير الباسوردات بيتعرف على الخانات.
+- [x] Un administrateur se connecte avec les bons identifiants, voit son nom, et le refresh ne le déconnecte pas.
+- [x] Un e-mail en majuscules ou suivi d'une espace ouvre le même compte.
+- [x] Un mot de passe faux et un e-mail inexistant donnent le même message et le même 401.
+- [x] Un client avec les bons identifiants sur l'admin obtient un 403 avec un message compréhensible, sans session créée.
+- [x] Le même compte administrateur avec `"app": "store"` se connecte.
+- [x] Tout path sous `/api/admin`, même inexistant, répond 401 au visiteur et 403 au client, depuis le domaine de la boutique comme de l'admin.
+- [x] Après la déconnexion, l'ancien cookie renvoie 401, de même qu'une session expirée.
+- [x] Passer le role d'un utilisateur d'administrateur à client lui ferme `/api/admin` dès la requête suivante.
+- [x] La 11e tentative ratée en 15 minutes répond 429, sans affecter un utilisateur d'une autre IP. Testé derrière les proxies.
+- [x] Un mot de passe de moins de 8 caractères ou de plus de 72 octets est refusé par la commande administrateur.
+- [x] La commande administrateur sur un e-mail existant change le mot de passe et ferme toutes ses anciennes sessions.
+- [x] Ni mot de passe ni token lisibles dans la base ou les logs.
+- [x] Ouvrir une page interne de l'admin sans connexion redirige vers `/login`, puis y revient après connexion. Un lien de retour vers un site externe est ignoré.
+- [x] Page de connexion : bouton désactivé pendant l'envoi, message clair si le serveur est arrêté, et l'e-mail reste saisi après une erreur.
+- [x] Pages correctes à 360, 390, 768 et 1280, au clavier, et le gestionnaire de mots de passe reconnaît les champs.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [x] `/api/admin/test` على دومين المتجر اللايف بيرد 401.
-- [ ] صاحب المشروع عمل حسابه بأمر الأدمن على السيرفر، ودخل وخرج من الأدمن اللايف بنفسه.
+- [x] `/api/admin/test` sur le domaine de la boutique en ligne répond 401.
+- [ ] Le propriétaire du projet a créé son compte avec la commande sur le serveur, et s'est connecté puis déconnecté de l'admin en ligne.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت، وسؤالين البيزنس اتجاوبوا |
-| 2026-12-29 | In Progress | التنفيذ بدأ على `t02-admin-login` |
-| 2026-12-29 | Implemented | الجداول والجلسات والصلاحيات وأمر الأدمن، وصفحة الدخول والهيكل في الأدمن. نجح: `typecheck` و`lint` و`build` في الجزئين، و25 اختبار في السيرفر، وتجربة الشاشات في Chrome |
-| 2026-12-29 | Verified | كل الشروط اتجربت على الـ images النهائية من ورا Caddy وnginx، ومعاها الترقية من النسخة اللايف والـ rollback، والشاشات في Chrome على 4 مقاسات وبالكيبورد. مراجع مستقل لقى 5 ملاحظات واتصلحت كلها، أهمها: دخول بالباسورد القديم وقت تغييره، وزوار IPv6 اللي كانوا بيتحسبوا زائر واحد. و33 اختبار ناجح |
-| 2026-12-29 | Verified | نزلت على اللايف في aa4d50f من PR 2، والـ smoke test نجح، و`/api/admin` بيرد 401 على دومين المتجر، وزوار IPv6 بيوصلوا بعناوينهم. مستنية صاحب المشروع يعمل حسابه ويدخل بيه عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé, les deux questions métier ont leur réponse |
+| 2026-12-29 | In Progress | Implémentation commencée sur `t02-admin-login` |
+| 2026-12-29 | Implemented | Tables, sessions, droits et commande administrateur, page de connexion et structure de l'admin. Réussis : `typecheck`, `lint` et `build` dans les deux parties, 25 tests serveur, et essai des écrans dans Chrome |
+| 2026-12-29 | Verified | Tous les critères testés sur les images finales derrière Caddy et nginx, avec la mise à niveau depuis la version en ligne et le rollback, et les écrans dans Chrome à 4 tailles et au clavier. Un relecteur indépendant a fait 5 remarques, toutes corrigées, principalement : une connexion avec l'ancien mot de passe pendant son changement, et les visiteurs IPv6 comptés comme un seul. 33 tests réussis |
+| 2026-12-29 | Verified | Mis en ligne dans aa4d50f depuis la PR 2, smoke test réussi, `/api/admin` répond 401 sur le domaine de la boutique, et les visiteurs IPv6 arrivent avec leur adresse. En attente que le propriétaire du projet crée son compte et se connecte pour passer à Published |

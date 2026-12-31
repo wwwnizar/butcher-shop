@@ -168,7 +168,7 @@ test('in production the cookie is only sent over HTTPS', () => {
 
 test('an unknown email takes as long as a wrong password', async () => {
   // Real accounts have the full bcrypt cost, unlike the ones the other tests use.
-  await createAdmin({ name: 'مدير', email: 'slow@example.com', password: 'a new password' })
+  await createAdmin({ name: 'Gérant', email: 'slow@example.com', password: 'a new password' })
   const time = async (email: string) => {
     const start = performance.now()
     await logIn(email, 'admin', 'wrong password')
@@ -178,10 +178,10 @@ test('an unknown email takes as long as a wrong password', async () => {
 })
 
 test('a login under way while the password changes does not get in', async () => {
-  await createAdmin({ name: 'مدير', email: 'race@example.com', password: 'the old password' })
+  await createAdmin({ name: 'Gérant', email: 'race@example.com', password: 'the old password' })
   const input = { email: 'race@example.com', password: 'the old password', app: 'admin', ip: 'race' } as const
   const [reset, ...logins] = await Promise.allSettled([
-    createAdmin({ name: 'مدير', email: 'race@example.com', password: 'the new password' }),
+    createAdmin({ name: 'Gérant', email: 'race@example.com', password: 'the new password' }),
     ...Array.from({ length: 5 }, () => logInDirectly(input)),
   ])
   assert.equal(reset.status, 'fulfilled')
@@ -192,12 +192,12 @@ test('a login under way while the password changes does not get in', async () =>
 
 test('createAdmin refuses emails that could not log in', async () => {
   for (const email of ['owner', 'a b@example.com', '\u200fowner@example.com', `${'a'.repeat(250)}@example.com`]) {
-    await assert.rejects(createAdmin({ name: 'مدير', email, password: PASSWORD }), { code: 'INVALID_REQUEST' })
+    await assert.rejects(createAdmin({ name: 'Gérant', email, password: PASSWORD }), { code: 'INVALID_REQUEST' })
   }
 })
 
 test('createAdmin adds an admin who can log in', async () => {
-  await createAdmin({ name: 'صاحب المحل', email: ' New@Example.com ', password: 'a new password' })
+  await createAdmin({ name: 'Le boucher', email: ' New@Example.com ', password: 'a new password' })
   assert.equal((await logIn('new@example.com', 'admin', 'a new password')).status, 200)
   const user = await User.where({ email: 'new@example.com' }).first()
   assert.match(user!.passwordHash, /^\$2b\$12\$/)
@@ -205,16 +205,16 @@ test('createAdmin adds an admin who can log in', async () => {
 
 test('createAdmin for an existing email changes the password and logs it out everywhere', async () => {
   const { session } = await logIn(CUSTOMER)
-  await createAdmin({ name: 'مدير', email: CUSTOMER, password: 'a new password' })
+  await createAdmin({ name: 'Gérant', email: CUSTOMER, password: 'a new password' })
   assert.equal((await me(session)).status, 401)
   assert.equal((await logIn(CUSTOMER, 'admin')).status, 401)
   assert.equal((await logIn(CUSTOMER, 'admin', 'a new password')).status, 200)
 })
 
 test('createAdmin refuses a password that is too short or too long', async () => {
-  const create = (password: string) => createAdmin({ name: 'مدير', email: 'x@example.com', password })
-  // 37 Arabic letters are 74 bytes.
-  for (const password of ['1234567', 'a'.repeat(73), 'ب'.repeat(37)]) {
+  const create = (password: string) => createAdmin({ name: 'Gérant', email: 'x@example.com', password })
+  // 37 accented letters are 74 bytes.
+  for (const password of ['1234567', 'a'.repeat(73), 'é'.repeat(37)]) {
     await assert.rejects(create(password), { code: 'INVALID_REQUEST' })
   }
   assert.equal(await User.where({ email: 'x@example.com' }).first(), null)

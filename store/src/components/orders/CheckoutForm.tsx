@@ -20,33 +20,33 @@ export function CheckoutForm({ areas, phone, error, isPending, children }: Props
   return (
     <Form method="post" className={styles.form}>
       <div className={styles.fields}>
-        <Select label="المنطقة" name="deliveryAreaId" options={areas} required />
+        <Select label="Zone de livraison" name="deliveryAreaId" options={areas} required />
         <TextArea
-          label="العنوان بالتفصيل"
+          label="Adresse complète"
           name="deliveryAddress"
           autoComplete="street-address"
-          placeholder="الشارع، ورقم العمارة، والدور والشقة"
+          placeholder="Numéro et rue, code postal, ville, étage"
           maxLength={500}
           required
         />
         <TextField
-          label="رقم الموبايل للتواصل"
+          label="Téléphone de contact"
           name="contactPhone"
           type="tel"
           autoComplete="tel"
-          dir="ltr"
+          placeholder="06 12 34 56 78"
           defaultValue={phone}
           maxLength={30}
           required
         />
-        <TextArea label="ملاحظات (اختياري)" name="notes" placeholder="مثلًا: من غير دهن" maxLength={500} />
+        <TextArea label="Remarques (facultatif)" name="notes" placeholder="Par exemple&nbsp;: sans gras" maxLength={500} />
       </div>
       <div className={styles.summary}>
         {children}
-        <p>الدفع كاش عند الاستلام. وهنكلمك نتفق على ميعاد التوصيل.</p>
+        <p>Paiement en espèces à la réception. Nous vous appellerons pour convenir de l’heure de livraison.</p>
         {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
         <Button type="submit" isPending={isPending}>
-          {isPending ? 'بنسجل الأوردر…' : 'أكد الأوردر'}
+          {isPending ? 'Enregistrement…' : 'Confirmer la commande'}
         </Button>
       </div>
     </Form>

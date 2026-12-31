@@ -36,7 +36,7 @@
 /* Scrolls sideways on its own when the pages do not fit. */
 .nav {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
   overflow-x: auto;
 }
 

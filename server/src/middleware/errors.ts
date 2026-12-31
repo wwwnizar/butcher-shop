@@ -3,7 +3,7 @@ import { ZodError } from 'zod'
 import { AppError, ERROR_STATUS } from '../errors.ts'
 
 export const notFound: RequestHandler = () => {
-  throw new AppError('NOT_FOUND', 'العنوان ده مش موجود.')
+  throw new AppError('NOT_FOUND', 'Cette adresse n’existe pas.')
 }
 
 export const handleErrors: ErrorRequestHandler = (error: unknown, req, res, next) => {
@@ -14,14 +14,14 @@ export const handleErrors: ErrorRequestHandler = (error: unknown, req, res, next
   }
   const known = toAppError(error)
   if (!known) console.error(`${req.method} ${req.path} failed:`, error)
-  const { code, message } = known ?? new AppError('UNEXPECTED', 'حصلت مشكلة عندنا. جرب تاني بعد شوية.')
+  const { code, message } = known ?? new AppError('UNEXPECTED', 'Un problème est survenu de notre côté. Réessayez dans un instant.')
   res.status(ERROR_STATUS[code]).json({ error: { code, message } })
 }
 
 function toAppError(error: unknown) {
   if (error instanceof AppError) return error
   if (error instanceof ZodError || isUnreadableRequest(error)) {
-    return new AppError('INVALID_REQUEST', 'البيانات المبعوتة مش مظبوطة.')
+    return new AppError('INVALID_REQUEST', 'Les données envoyées ne sont pas valides.')
   }
   return null
 }

@@ -23,22 +23,25 @@ export function ProductsPage() {
 
   return (
     <>
-      <title>كيلو وربع | لحمة طازة بالكيلو</title>
+      <title>Kilo et Quart | Viande fraîche au kilo</title>
       <div className={styles.hero}>
-        <h1>لحمة طازة، بالوزن اللي يناسبك</h1>
-        <p>اختار النوع والتقطيع، وحدد الوزن من ربع كيلو. بنقطعها يوم التوصيل، والدفع عند الاستلام.</p>
+        <h1>De la viande fraîche, au poids qui vous convient</h1>
+        <p>
+          Choisissez la race et la découpe, puis le poids à partir de 250&nbsp;g. Nous découpons le jour de la livraison et
+          vous payez à la réception.
+        </p>
       </div>
       {products.length > 0 && (
         <div className={styles.filters}>
           {/* Each row offers only what the other one leaves, so no choice leads to nothing. */}
           <FilterRow
-            title="النوع"
+            title="Catégorie"
             options={distinct(inVariant.map(({ category }) => category))}
             selectedId={categoryId}
             linkTo={linkWith('category')}
           />
           <FilterRow
-            title="التقطيع"
+            title="Découpe"
             options={distinct(inCategory.map(({ variant }) => variant))}
             selectedId={variantId}
             linkTo={linkWith('variant')}
@@ -47,7 +50,9 @@ export function ProductsPage() {
       )}
       {shown.length === 0 ? (
         <p className={styles.empty}>
-          {products.length === 0 ? 'لسه بنجهز الأصناف. ارجع لنا قريب.' : 'مفيش أصناف بالاختيارات دي.'}
+          {products.length === 0
+            ? 'Nos produits sont en cours de préparation. Revenez bientôt.'
+            : 'Aucun produit ne correspond à ces choix.'}
         </p>
       ) : (
         <ul className={styles.grid}>

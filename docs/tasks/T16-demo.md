@@ -1,70 +1,70 @@
-# T16: نسخة العرض
+# T16 : Version de démonstration
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend / Store / Admin / Infra |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [الحسابات التجريبية](../auth.md#الحسابات-التجريبية) |
-| **محتاجة قبلها** | [T12](T12-admin-orders.md) |
+| **Statut** | Verified |
+| **Partie** | Backend / Store / Admin / Infra |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [Comptes de démonstration](../auth.md#comptes-de-démonstration) |
+| **Dépend de** | [T12](T12-admin-orders.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-الموقع اللايف نسخة عرض: أي حد يفتحه يلاقي أصناف جاهزة، وحساب أدمن وحساب عميل مكتوبين في صفحة الدخول، ويجرب المشوار كله.
+Le site en ligne est une version de démonstration : quiconque l'ouvre trouve des produits prêts, un compte administrateur et un compte client écrits sur la page de connexion, et peut faire tout le parcours.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- حساب أدمن وحساب عميل، وبياناتهم ظاهرة في صفحة الدخول ومعاهم زرار دخول.
-- كتالوج ومخزون ومناطق ورسم توصيل، بيتعملوا لو مش موجودين.
-- تنبيه في المتجر إن الموقع تجريبي.
-- مفتاح واحد بيقفل ده كله.
+- Un compte administrateur et un compte client, avec leurs identifiants affichés sur la page de connexion et un bouton de connexion.
+- Catalogue, stock, zones et frais de livraison, créés s'ils n'existent pas.
+- Un avertissement dans la boutique indiquant que le site est une démonstration.
+- Un seul interrupteur qui ferme tout cela.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- مسح اللي الزوار بيكتبوه. الأدمن يقدر يصلح أي حاجة من الشاشات.
+- L'effacement de ce que saisissent les visiteurs. L'administrateur peut tout corriger depuis les écrans.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الموقع محتاج يتعرض في فيديو، ومن غير بيانات ولا حسابات مفيش حاجة تتعرض.
+**Le problème :** le site doit être montré dans une vidéo, et sans données ni comptes il n'y a rien à montrer.
 
-**ليه دي مشكلة؟** اللي هيتفرج مش هيقدر يجرب بنفسه، وصاحب المشروع هيضيع وقت في تجهيز بيانات قبل كل تسجيل.
+**Pourquoi c'est un problème :** le spectateur ne pourrait pas essayer lui-même, et le propriétaire du projet perdrait du temps à préparer des données avant chaque enregistrement.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الحسابات والبيانات:** `demo.service.ts` بيشتغل مع قيام السيرفر.
-2. **العرض:** `GET /api/demo-accounts`، وصفحتين الدخول بتستخدمه.
-3. **النشر:** `DEMO_ACCOUNTS` في `docker-compose.yml`.
+1. **Comptes et données :** `demo.service.ts` s'exécute au démarrage du serveur.
+2. **Affichage :** `GET /api/demo-accounts`, utilisé par les deux pages de connexion.
+3. **Déploiement :** `DEMO_ACCOUNTS` dans `docker-compose.yml`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| بيانات الدخول تظهر للكل؟ | أيوه، طالما مفيش عملاء حقيقيين | أيوه، للأدمن وللعميل |
-| الأوردرات مفتوحة على اللايف؟ | أيوه، عشان المشوار يكمل | أيوه، ده موقع عرض |
+| Les identifiants sont-ils visibles par tous ? | Oui, tant qu'il n'y a pas de vrais clients | Oui, pour l'administrateur et le client |
+| Les commandes sont-elles ouvertes en ligne ? | Oui, pour que le parcours aille au bout | Oui, c'est un site de démonstration |
 
-## القرارات التقنية
+## Décisions techniques
 
-- **القفل بيقفل الحسابات كمان:** لما `DEMO_ACCOUNTS` يبقى `false`، السيرفر بيغير الباسوردات وبيقفل الجلسات وبيشيل صلاحية الأدمن، لأن البيانات دي معروفة للكل.
-- **البيانات بتتزرع مرة واحدة:** الكتالوج بيتعمل بس لو مفيش ولا صنف، فتعديلات صاحب المشروع ما بتضيعش مع كل نشر.
+- **La fermeture ferme aussi les comptes :** quand `DEMO_ACCOUNTS` vaut `false`, le serveur change les mots de passe, ferme les sessions et retire le droit administrateur, car ces identifiants sont connus de tous.
+- **Les données sont semées une seule fois :** le catalogue n'est créé que s'il n'y a aucun produit, les modifications du propriétaire du projet ne sont donc pas perdues à chaque déploiement.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] سيرفر على قاعدة فاضية بيقوم وفيه الحسابين والأصناف والطلب مفتوح. وتشغيله تاني ما بيكررش حاجة.
-- [x] زرار الدخول التجريبي شغال في الأدمن وفي المتجر، وحساب العميل ما بيدخلش الأدمن.
-- [x] مع `DEMO_ACCOUNTS=false`، البيانات مش ظاهرة، والحسابين والجلسات القديمة مقفولين.
-- [x] المتجر بيقول إنه موقع تجريبي في كل صفحة.
+- [x] Un serveur sur une base vide démarre avec les deux comptes, les produits et les commandes ouvertes. Le redémarrer ne duplique rien.
+- [x] Le bouton de connexion de démonstration fonctionne dans l'admin et la boutique, et le compte client n'entre pas dans l'admin.
+- [x] Avec `DEMO_ACCOUNTS=false`, les identifiants ne s'affichent pas, et les deux comptes et les anciennes sessions sont fermés.
+- [x] La boutique indique sur chaque page que c'est un site de démonstration.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] صاحب المشروع دخل بالحسابين على اللايف، ومشى المشوار كله.
+- [ ] Le propriétaire du projet s'est connecté avec les deux comptes en ligne et a fait tout le parcours.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | صاحب المشروع طلب نسخة عرض ببيانات دخول ظاهرة |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Le propriétaire du projet a demandé une version de démonstration avec des identifiants visibles |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

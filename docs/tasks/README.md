@@ -1,29 +1,31 @@
-# التاسكات
+# Les tâches
 
-تراكر الشغل كله. كل تاسك لها رقم ثابت (`T01`، `T02`، ...) وملف في الفولدر ده.
+Le suivi de tout le travail. Chaque tâche a un numéro fixe (`T01`, `T02`, ...) et un fichier dans ce dossier.
 
-| التاسك | العنوان | الحالة | آخر تحديث |
+| Tâche | Titre | Statut | Dernière mise à jour |
 | --- | --- | --- | --- |
-| [T01](T01-database-catalog.md) | أساس السيرفر بـ Prisma وجداول الكتالوج | Published | 2026-12-29 |
-| [T02](T02-admin-login.md) | دخول الأدمن | Verified | 2026-12-29 |
-| [T03](T03-admin-catalog.md) | إدارة الكتالوج | Verified | 2026-12-29 |
-| [T04](T04-stock.md) | المخزون | Verified | 2026-12-29 |
-| [T05](T05-product-images.md) | صور الأصناف | Verified | 2026-12-29 |
-| [T06](T06-store-catalog.md) | تصفح المتجر | Verified | 2026-12-29 |
-| [T07](T07-customer-account.md) | حساب العميل | Verified | 2026-12-29 |
-| [T08](T08-delivery-settings.md) | إعدادات التوصيل | Verified | 2026-12-29 |
-| [T09](T09-cart.md) | السلة | Verified | 2026-12-29 |
-| [T10](T10-checkout.md) | تأكيد الأوردر | Verified | 2026-12-29 |
-| [T11](T11-my-orders.md) | أوردرات العميل | Verified | 2026-12-29 |
-| [T12](T12-admin-orders.md) | إدارة الأوردرات | Verified | 2026-12-29 |
-| [T13](T13-order-alerts.md) | تنبيه الأوردرات وفتح الطلب | To Do | 2026-12-29 |
-| [T14](T14-production-readiness.md) | تجهيز السيرفر للعملاء | To Do | 2026-12-29 |
-| [T15](T15-launch.md) | الإطلاق | To Do | 2026-12-29 |
-| [T16](T16-demo.md) | نسخة العرض | Verified | 2026-12-29 |
+| [T01](T01-database-catalog.md) | Socle serveur avec Prisma et tables du catalogue | Published | 2026-12-29 |
+| [T02](T02-admin-login.md) | Connexion de l'administrateur | Verified | 2026-12-29 |
+| [T03](T03-admin-catalog.md) | Gestion du catalogue | Verified | 2026-12-29 |
+| [T04](T04-stock.md) | Stock | Verified | 2026-12-29 |
+| [T05](T05-product-images.md) | Images des produits | Verified | 2026-12-29 |
+| [T06](T06-store-catalog.md) | Parcours de la boutique | Verified | 2026-12-29 |
+| [T07](T07-customer-account.md) | Compte client | Verified | 2026-12-29 |
+| [T08](T08-delivery-settings.md) | Réglages de livraison | Verified | 2026-12-29 |
+| [T09](T09-cart.md) | Panier | Verified | 2026-12-29 |
+| [T10](T10-checkout.md) | Confirmation de commande | Verified | 2026-12-29 |
+| [T11](T11-my-orders.md) | Commandes du client | Verified | 2026-12-29 |
+| [T12](T12-admin-orders.md) | Gestion des commandes | Verified | 2026-12-29 |
+| [T13](T13-order-alerts.md) | Alerte de commande et ouverture des commandes | To Do | 2026-12-29 |
+| [T14](T14-production-readiness.md) | Préparer le serveur pour les clients | To Do | 2026-12-29 |
+| [T15](T15-launch.md) | Lancement | To Do | 2026-12-29 |
+| [T16](T16-demo.md) | Version de démonstration | Verified | 2026-12-29 |
+| [T17](T17-francais-france.md) | Passage au français et à la France | In Progress | 2026-12-31 |
+| [T18](T18-payment.md) | Paiement en ligne | To Do | 2026-12-31 |
 
-## الطريق للإطلاق
+## Le chemin vers le lancement
 
-الموقع اللايف دلوقتي نسخة عرض ([T16](T16-demo.md))، والطلب فيها مفتوح ببيانات تجريبية. T15 هي اللحظة اللي عملاء حقيقيين يقدروا يطلبوا فيها، وقبلها لازم نسخة العرض تتقفل.
+Le site en ligne est aujourd'hui une version de démonstration ([T16](T16-demo.md)), où les commandes sont ouvertes avec des données fictives. T15 est le moment où de vrais clients peuvent commander ; avant cela, la version de démonstration doit être fermée.
 
 ```mermaid
 flowchart LR
@@ -35,31 +37,31 @@ flowchart LR
   T03 --> T14 --> T15
 ```
 
-الأسهم معناها «محتاجة قبلها». بعد الإطلاق: الإحصائيات.
+Les flèches signifient « doit précéder ». Après le lancement : les statistiques.
 
-## الحالات
+## Statuts
 
 ```mermaid
 flowchart LR
   todo["To Do"] --> progress["In Progress"] --> implemented["Implemented"] --> verified["Verified"] --> published["Published"]
 ```
 
-| الحالة | معناها | مين بيوصلها |
+| Statut | Signification | Qui le fait passer |
 | --- | --- | --- |
-| **To Do** | الخطة مكتوبة والشغل ما بدأش | `/plan-new-task` |
-| **In Progress** | الكود بيتكتب | `/implement-task` |
-| **Implemented** | الكود خلص والـ `typecheck` والـ `lint` ناجحين، ولسه شروط القبول ما اتجربتش كلها | `/implement-task` |
-| **Verified** | كل شروط القبول اتجربت ونجحت قبل النشر | `/verify-task` |
-| **Published** | النسخة لايف على الـ production واتأكدنا منها هناك | `/finalize-task` |
+| **To Do** | Le plan est rédigé, le travail n'a pas commencé | `/plan-new-task` |
+| **In Progress** | Le code est en cours d'écriture | `/implement-task` |
+| **Implemented** | Le code est terminé, `typecheck` et `lint` réussissent, les critères d'acceptation ne sont pas encore tous testés | `/implement-task` |
+| **Verified** | Tous les critères d'acceptation ont été testés avec succès avant le déploiement | `/verify-task` |
+| **Published** | La version est en ligne en production et nous l'y avons vérifiée | `/finalize-task` |
 
-## القواعد
+## Règles
 
-1. التاسك بتمشي بالترتيب ومن غير ما تنط حالة. لو ظهرت مشكلة ما اتصلحتش في نفس الفحص بترجع لـ In Progress، والسبب بيتكتب في السجل.
-2. كل تغيير حالة بيتسجل في ثلاث أماكن مع بعض: الحالة في أول ملف التاسك، وسطر جديد في السجل، والجدول اللي فوق.
-3. السجل بيتزود عليه بس، والسطور القديمة ما بتتعدلش.
-4. سطر Verified وسطر Published لازم يقولوا اتأكدنا إزاي، وPublished معاه رقم الـ commit.
-5. شغل ظهر في النص وبره نطاق التاسك بيبقى تاسك جديدة.
-6. التاسك اللي فيها سؤال بيزنس من غير إجابة ما تبدأش.
-7. كل تاسك لها branch لوحدها، وكود `main` ما بيتغيرش غير من `/finalize-task`. ملفات التخطيط بتتسجل في commit لوحدها بعد الموافقة عليها.
+1. Une tâche avance dans l'ordre, sans sauter de statut. Si un problème apparaît et n'est pas corrigé pendant la même vérification, elle revient à In Progress, et la raison est écrite dans le journal.
+2. Chaque changement de statut est inscrit à trois endroits en même temps : le statut en tête du fichier de la tâche, une nouvelle ligne dans le journal, et le tableau ci-dessus.
+3. Le journal ne fait que s'allonger ; les anciennes lignes ne se modifient pas.
+4. Une ligne Verified et une ligne Published doivent dire comment nous avons vérifié, et la ligne Published donne le numéro du commit.
+5. Un travail apparu en cours de route et hors du périmètre devient une nouvelle tâche.
+6. Une tâche avec une question métier sans réponse ne commence pas.
+7. Chaque tâche a sa propre branche, et le code de `main` ne change que par `/finalize-task`. Les fichiers de planification sont commités à part après leur validation.
 
-شكل ملف التاسك في [التمبلت](../../.claude/skills/plan-new-task/template.md): What، وWhy، وWorking steps، وOpen questions، والقرارات التقنية، وشروط القبول، والسجل.
+La forme d'un fichier de tâche est dans le [modèle](../../.claude/skills/plan-new-task/template.md) : Quoi, Pourquoi, Étapes de travail, Questions ouvertes, Décisions techniques, Critères d'acceptation et Journal.

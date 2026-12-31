@@ -66,7 +66,7 @@ adminCatalogRoutes.put('/products/:id/image', photoBody, async (req, res) => {
   const { id: productId } = idParams.parse(req.params)
   const photo: unknown = req.body
   if (!Buffer.isBuffer(photo)) {
-    throw new AppError('INVALID_REQUEST', 'اختار صورة JPEG أو PNG أو WebP.')
+    throw new AppError('INVALID_REQUEST', 'Choisissez une image JPEG, PNG ou WebP.')
   }
   res.json({ product: await catalog.changeProductImage(productId, photo) })
 })

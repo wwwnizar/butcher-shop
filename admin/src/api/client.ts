@@ -1,4 +1,4 @@
-/** An answer that is not a success. The message is in Arabic and ready to show. */
+/** An answer that is not a success. The message is in French and ready to show. */
 export class ApiError extends Error {
   readonly code: string
 
@@ -25,14 +25,14 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
     answer = await response.json().catch(() => undefined)
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError('OFFLINE', 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرب تاني.')
+    throw new ApiError('OFFLINE', 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.')
   }
 
   // The server is ours, so its answers are taken to be what the API documents.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   if (response.ok) return answer as T
   if (isErrorAnswer(answer)) throw new ApiError(answer.error.code, answer.error.message)
-  throw new ApiError('UNEXPECTED', 'السيرفر مش بيرد دلوقتي. جرب تاني بعد شوية.')
+  throw new ApiError('UNEXPECTED', 'Le serveur ne répond pas pour le moment. Veuillez réessayer dans quelques instants.')
 }
 
 /** A file goes as it is, and anything else as JSON. */

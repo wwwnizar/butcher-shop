@@ -16,9 +16,9 @@ export function ProductCard({ product }: { product: Product }) {
           </Link>
         </h2>
         <p>
-          <strong className={styles.price}>{formatMoney(product.pricePerKgPiasters)}</strong> للكيلو
+          <strong className={styles.price}>{formatMoney(product.pricePerKgPiasters)}</strong> le kilo
         </p>
-        {isSoldOut && <p className={styles.soldOut}>غير متاح دلوقتي</p>}
+        {isSoldOut && <p className={styles.soldOut}>Indisponible pour le moment</p>}
       </div>
     </li>
   )

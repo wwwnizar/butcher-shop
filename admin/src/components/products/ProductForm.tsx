@@ -1,6 +1,6 @@
 import { Form } from 'react-router'
 import type { Label, Product } from '../../api/catalog.ts'
-import { toPoundsText } from '../../lib/money.ts'
+import { toEurosText } from '../../lib/money.ts'
 import { Button } from '../ui/Button.tsx'
 import { ButtonLink } from '../ui/ButtonLink.tsx'
 import { ErrorMessage } from '../ui/ErrorMessage.tsx'
@@ -26,21 +26,21 @@ export function ProductForm({ product, categories, variants, error, isPending, b
     <Form method="post" className={styles.form}>
       {!product && (
         <>
-          <Select label="الكاتيجوري" name="categoryId" options={categories} required />
-          <Select label="الفاريشن" name="variantId" options={variants} required />
+          <Select label="Catégorie" name="categoryId" options={categories} required />
+          <Select label="Découpe" name="variantId" options={variants} required />
         </>
       )}
       <TextField
-        label="سعر الكيلو بالجنيه"
+        label="Prix au kilo (€/kg)"
         name="price"
-        defaultValue={product ? toPoundsText(product.pricePerKgPiasters) : ''}
+        defaultValue={product ? toEurosText(product.pricePerKgPiasters) : ''}
         inputMode="decimal"
         maxLength={10}
         autoComplete="off"
         required
       />
       <TextArea
-        label="الوصف (اختياري)"
+        label="Description (facultative)"
         name="description"
         defaultValue={product?.description ?? ''}
         maxLength={1000}
@@ -48,10 +48,10 @@ export function ProductForm({ product, categories, variants, error, isPending, b
       {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
       <FormActions>
         <Button type="submit" isPending={isPending}>
-          {isPending ? 'بيحفظ…' : 'حفظ'}
+          {isPending ? 'Enregistrement…' : 'Enregistrer'}
         </Button>
         <ButtonLink variant="secondary" to={backTo}>
-          رجوع
+          Retour
         </ButtonLink>
       </FormActions>
     </Form>

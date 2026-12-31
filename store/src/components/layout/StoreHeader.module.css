@@ -18,6 +18,7 @@
 }
 
 .bar {
+  flex-wrap: wrap;
   min-block-size: 3.75rem;
 }
 
@@ -32,6 +33,7 @@
 .nav {
   display: flex;
   gap: var(--space-2);
+  margin-inline-start: auto;
 }
 
 .link {
@@ -86,4 +88,25 @@
   color: inherit;
   background: none;
   cursor: pointer;
+}
+
+/* French labels are long: keep the bar on one line on narrow phones. */
+@media (width < 30rem) {
+  .bar {
+    column-gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .brand {
+    font-size: 1.25rem;
+  }
+
+  .nav {
+    gap: var(--space-1);
+  }
+
+  .link {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
 }

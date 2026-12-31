@@ -45,18 +45,18 @@ async function applyChange(change: StockChange, tx: Transaction) {
     const { shownGrams, countedGrams } = change
     if (!(await stock.replaceStock(productId, { from: shownGrams, to: countedGrams }, tx))) {
       const now = formatKilos(await getStock(productId, tx))
-      throw new AppError('STOCK_CHANGED', `الرصيد اتغير وبقى ${now}. راجع العدد وسجل تاني.`)
+      throw new AppError('STOCK_CHANGED', `Le stock a changé, il est maintenant de ${now}. Vérifiez la quantité et enregistrez à nouveau.`)
     }
     return countedGrams - shownGrams
   }
-  if (change.grams <= 0) throw new AppError('INVALID_REQUEST', 'الوزن لازم يكون أكبر من صفر.')
+  if (change.grams <= 0) throw new AppError('INVALID_REQUEST', 'Le poids doit être supérieur à zéro.')
   if (change.reason === 'restock') {
     if (!(await stock.addStock(productId, change.grams, tx))) throw noSuchProduct()
     return change.grams
   }
   if (!(await stock.deductStock(productId, change.grams, tx))) {
     const now = formatKilos(await getStock(productId, tx))
-    throw new AppError('NOT_ENOUGH_STOCK', `الرصيد ${now} بس، ومش هينفع يتسجل هالك أكتر منه.`)
+    throw new AppError('NOT_ENOUGH_STOCK', `Le stock n’est que de ${now} : impossible d’enregistrer une perte plus grande.`)
   }
   return -change.grams
 }
@@ -68,5 +68,5 @@ async function getStock(productId: number, tx: Transaction) {
 }
 
 function noSuchProduct() {
-  return new AppError('NOT_FOUND', 'الصنف ده مش موجود.')
+  return new AppError('NOT_FOUND', 'Ce produit n’existe pas.')
 }

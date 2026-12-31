@@ -15,13 +15,13 @@ export function ProductImageField({ imageUrl, error, isPending, onChoose, onRemo
   const id = useId()
   return (
     <section className={styles.field} aria-busy={isPending}>
-      <h2 className={styles.title}>صورة الصنف</h2>
+      <h2 className={styles.title}>Photo du produit</h2>
       {imageUrl ? (
-        <img src={imageUrl} alt="صورة الصنف دلوقتي" className={styles.photo} />
+        <img src={imageUrl} alt="Aperçu actuel du produit" className={styles.photo} />
       ) : (
-        <p className={styles.empty}>مفيش صورة. المتجر بيعرض رسمة بدالها.</p>
+        <p className={styles.empty}>Aucune photo. La boutique affiche une illustration à la place.</p>
       )}
-      <label htmlFor={id}>{imageUrl ? 'غير الصورة' : 'اختار صورة'}</label>
+      <label htmlFor={id}>{imageUrl ? 'Changer la photo' : 'Choisir une photo'}</label>
       <input
         id={id}
         type="file"
@@ -35,12 +35,12 @@ export function ProductImageField({ imageUrl, error, isPending, onChoose, onRemo
           event.target.value = ''
         }}
       />
-      {isPending && <output>بيحفظ الصورة…</output>}
+      {isPending && <output>Enregistrement de la photo…</output>}
       {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
       {imageUrl && (
         <div>
           <Button variant="secondary" disabled={isPending} onClick={onRemove}>
-            شيل الصورة
+            Retirer la photo
           </Button>
         </div>
       )}

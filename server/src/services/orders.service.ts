@@ -41,13 +41,13 @@ export async function placeOrder(input: OrderInput) {
 
   const { deliveryFeePiasters, ordersOpen } = await readSettings()
   if (!ordersOpen || deliveryFeePiasters === null) {
-    throw new AppError('ORDERS_CLOSED', 'الطلب من الموقع مقفول دلوقتي. جرب تاني بعدين.')
+    throw new AppError('ORDERS_CLOSED', 'Les commandes en ligne sont fermées pour le moment. Réessayez plus tard.')
   }
   const contactPhone = parseMobile(input.contactPhone)
   const deliveryAddress = input.deliveryAddress.trim()
-  if (!deliveryAddress) throw new AppError('INVALID_REQUEST', 'اكتب عنوان التوصيل.')
+  if (!deliveryAddress) throw new AppError('INVALID_REQUEST', 'Saisissez l’adresse de livraison.')
   const area = await findArea(input.deliveryAreaId)
-  if (!area) throw new AppError('NOT_FOUND', 'المنطقة دي مبقتش متاحة للتوصيل. اختار منطقة تانية.')
+  if (!area) throw new AppError('NOT_FOUND', 'Cette zone n’est plus desservie. Choisissez-en une autre.')
   const items = await priceItems(input.items)
   const totalPiasters = checkTotal(addUp(items) + deliveryFeePiasters)
 
@@ -82,7 +82,7 @@ export async function placeOrder(input: OrderInput) {
   } catch (error) {
     if (!isDuplicate(error)) throw error
     const same = await findOwnRequest(input)
-    if (!same) throw new AppError('INVALID_REQUEST', 'البيانات المبعوتة مش مظبوطة.')
+    if (!same) throw new AppError('INVALID_REQUEST', 'Les données envoyées ne sont pas valides.')
     return same
   }
 }
@@ -124,7 +124,7 @@ export async function moveOrder(id: number, to: NextStatus) {
     if (to !== 'out_for_delivery') return
     const order = await orders.findOrder({ id }, tx)
     if (order?.items.some((item) => item.actualWeightGrams === null)) {
-      throw new AppError('NOT_WEIGHED', 'سجل الوزن الفعلي لكل الأصناف الأول.')
+      throw new AppError('NOT_WEIGHED', 'Enregistrez d’abord le poids réel de tous les articles.')
     }
   })
   return getOrder(id)
@@ -138,14 +138,14 @@ export async function recordActualWeight(input: {
   weightGrams: number
 }) {
   const { adminId, orderId, itemId, weightGrams } = input
-  if (weightGrams <= 0) throw new AppError('INVALID_REQUEST', 'الوزن لازم يكون أكبر من صفر.')
+  if (weightGrams <= 0) throw new AppError('INVALID_REQUEST', 'Le poids doit être supérieur à zéro.')
   await runInTransaction(async (tx) => {
     // Changes nothing, but makes a cancellation at the same moment wait for its turn.
     const isPreparing = await orders.changeStatus({ id: orderId }, ['preparing'], 'preparing', tx)
     if (!isPreparing) throw await notNow({ id: orderId }, tx)
     const order = await orders.findOrder({ id: orderId }, tx)
     const item = order?.items.find(({ id }) => id === itemId)
-    if (!order || !item) throw new AppError('NOT_FOUND', 'الصنف ده مش في الأوردر.')
+    if (!order || !item) throw new AppError('NOT_FOUND', 'Cet article ne fait pas partie de la commande.')
 
     const { productId } = item
     const changeGrams = takenGrams(item) - weightGrams
@@ -185,8 +185,8 @@ async function cancelOrder(only: { id: number; userId?: number }, from: OrderSta
 /** Sorted by product, so two orders for the same products take them in the same order. */
 async function priceItems(items: OrderInput['items']) {
   const ids = new Set(items.map(({ productId }) => productId))
-  if (items.length === 0) throw new AppError('INVALID_REQUEST', 'السلة فاضية.')
-  if (ids.size !== items.length) throw new AppError('INVALID_REQUEST', 'في صنف مكرر في الأوردر.')
+  if (items.length === 0) throw new AppError('INVALID_REQUEST', 'Votre panier est vide.')
+  if (ids.size !== items.length) throw new AppError('INVALID_REQUEST', 'Un produit figure deux fois dans la commande.')
   return Promise.all(
     items
       .toSorted((a, b) => a.productId - b.productId)
@@ -194,7 +194,7 @@ async function priceItems(items: OrderInput['items']) {
         checkOrderWeight(weightGrams)
         const product = await findProduct(productId)
         if (!product?.isActive) {
-          throw new AppError('OUT_OF_STOCK', 'في صنف في السلة مبقاش متاح. راجع السلة.')
+          throw new AppError('OUT_OF_STOCK', 'Un produit de votre panier n’est plus disponible. Vérifiez votre panier.')
         }
         const { pricePerKgPiasters, category, variant } = product
         return {
@@ -217,7 +217,7 @@ async function findOwnRequest(input: OrderInput) {
   if (!isSameOrder(order, input)) {
     throw new AppError(
       'ALREADY_EXISTS',
-      `أوردرك الأول وصلنا فعلًا برقم ${order.id} وبالتفاصيل القديمة. راجعه في «أوردراتي» قبل ما تطلب تاني.`,
+      `Votre première commande a bien été reçue sous le n° ${order.id}, avec les anciennes informations. Consultez-la dans « Mes commandes » avant de commander à nouveau.`,
     )
   }
   return toOrderView(order)
@@ -240,7 +240,7 @@ function isSameOrder(order: Order, input: OrderInput) {
 
 function checkTotal(piasters: number) {
   if (piasters > MAX_TOTAL_PIASTERS) {
-    throw new AppError('INVALID_REQUEST', 'إجمالي الأوردر أكبر من الحد المسموح.')
+    throw new AppError('INVALID_REQUEST', 'Le total de la commande dépasse la limite autorisée.')
   }
   return piasters
 }
@@ -253,18 +253,18 @@ const takenGrams = (item: Order['items'][number]) => item.actualWeightGrams ?? i
 
 function outOfStock(item: { categoryName: string; variantName: string }) {
   const name = `${item.categoryName} ${item.variantName}`
-  return new AppError('OUT_OF_STOCK', `الكمية المتاحة من «${name}» مش مكفية.`)
+  return new AppError('OUT_OF_STOCK', `La quantité disponible de « ${name} » est insuffisante.`)
 }
 
 function noSuchOrder() {
-  return new AppError('NOT_FOUND', 'الأوردر ده مش موجود.')
+  return new AppError('NOT_FOUND', 'Cette commande n’existe pas.')
 }
 
 /** Why an order could not be changed: there is none, or it is past that. */
 async function notNow(only: { id: number; userId?: number }, tx: Transaction) {
   const order = await orders.findOrder({ id: only.id }, tx)
   if (!order || (only.userId !== undefined && order.userId !== only.userId)) return noSuchOrder()
-  return new AppError('ORDER_CHANGED', 'حالة الأوردر اتغيرت، ومبقاش ينفع تعمل ده. راجع حالته دلوقتي.')
+  return new AppError('ORDER_CHANGED', 'L’état de la commande a changé et cette action n’est plus possible. Vérifiez son état actuel.')
 }
 
 function toOrderView(order: Order) {

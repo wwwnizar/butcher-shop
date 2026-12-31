@@ -1,80 +1,80 @@
-# T13: تنبيه الأوردرات وفتح الطلب
+# T13 : Alerte de commande et ouverture des commandes
 
 | | |
 | --- | --- |
-| **الحالة** | To Do |
-| **الجزء** | Backend + Admin + Store |
-| **الـ branch** | `t13-order-alerts` |
-| **المواصفات** | [product.md](../product.md) (الأدمن، والتوصيل) |
-| **محتاجة قبلها** | [T12](T12-admin-orders.md) |
+| **Statut** | To Do |
+| **Partie** | Backend + Admin + Store |
+| **Branche** | `t13-order-alerts` |
+| **Spécifications** | [product.md](../product.md) (admin, livraison) |
+| **Dépend de** | [T12](T12-admin-orders.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-جهاز المحل يعمل صوت أول ما أوردر جديد يوصل، وصاحب الجزارة يفتح استقبال الطلبات ويقفله بزرار.
+L'appareil du magasin émet un son dès qu'une nouvelle commande arrive, et le boucher ouvre et ferme la prise de commandes avec un bouton.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- تحديث تلقائي وصوت وعداد للأوردرات الجديدة في كل صفحات الأدمن.
-- زرار فتح وقفل الطلب.
+- Mise à jour automatique, son et compteur des nouvelles commandes sur toutes les pages de l'admin.
+- Bouton d'ouverture et de fermeture des commandes.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- تنبيه على الموبايل والأدمن مقفول: القرار صوت في الأدمن لأول نسخة.
-- مواعيد فتح وقفل تلقائية: الزرار كفاية لحد ما نشوف الاستخدام.
-- فتح الطلب نفسه على اللايف: في [T15](T15-launch.md).
+- Notification sur mobile quand l'admin est fermé : la décision est un son dans l'admin pour la première version.
+- Horaires d'ouverture et de fermeture automatiques : le bouton suffit tant qu'on n'a pas observé l'usage.
+- L'ouverture des commandes en ligne elle-même : dans [T15](T15-launch.md).
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** الأوردر الجديد ما بيظهرش غير لو حد عمل refresh. ومفيش طريقة نوقف بيها الطلبات.
+**Le problème :** une nouvelle commande n'apparaît que si quelqu'un rafraîchit la page. Et rien ne permet d'arrêter les commandes.
 
-**ليه دي مشكلة؟** اللحمة ليها وقت، والعميل مستني مكالمة. أوردر محدش خد باله منه بقى عميل ضاع. ولو المحل إجازة والطلب مفتوح، العملاء هيطلبوا ومحدش هيرد.
+**Pourquoi c'est un problème :** la viande n'attend pas, et le client attend un appel. Une commande que personne ne remarque est un client perdu. Si le magasin est fermé pour congés et les commandes ouvertes, les clients commanderont sans réponse.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ service والـ route:** `setOrdersOpen` في `settings.service.ts`، وملخص صغير بعدد الأوردرات الجديدة وآخر رقم تحت `/api/admin/orders`.
-2. **الـ hook:** `hooks/useNewOrders.ts` بيسأل كل 15 ثانية وبينضف وراه.
-3. **التنبيه:** في `AdminLayout`: صوت، وعداد في القايمة وفي عنوان التاب، وزرار تشغيل الصوت.
-4. **فتح الطلب:** زرار في `SettingsPage` بيقول الناقص لو الشروط مش كاملة.
-5. **المتجر:** رسالة القفل في `StoreLayout` وصفحة التأكيد بتتغير حسب الحالة.
+1. **Service et route :** `setOrdersOpen` dans `settings.service.ts`, et un petit résumé du nombre de nouvelles commandes et du dernier numéro sous `/api/admin/orders`.
+2. **Hook :** `hooks/useNewOrders.ts` interroge toutes les 15 secondes et nettoie derrière lui.
+3. **Alerte :** dans `AdminLayout` : son, compteur dans le menu et le titre de l'onglet, et bouton d'activation du son.
+4. **Ouverture :** un bouton dans `SettingsPage` qui indique ce qui manque si les conditions ne sont pas réunies.
+5. **Boutique :** le message de fermeture dans `StoreLayout` et la page de confirmation s'adaptent à l'état.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-| السؤال | التوصية | الإجابة |
+| Question | Recommandation | Réponse |
 | --- | --- | --- |
-| تعرف إزاي بالأوردر الجديد؟ | صوت في الأدمن على جهاز المحل | صوت في الأدمن (2026-12-29) |
+| Comment apprendre qu'une commande est arrivée ? | Un son dans l'admin sur l'appareil du magasin | Son dans l'admin (2026-12-29) |
 
-مفيش أسئلة مستنية.
+Aucune question en attente.
 
-## القرارات التقنية
+## Décisions techniques
 
-- **سؤال كل 15 ثانية بدل WebSocket:** جهاز أو اتنين بس، وأسهل يكمل بعد انقطاع النت أو النشر.
-- **الصوت محتاج ضغطة الأول:** المتصفح بيمنع الصوت من غيرها. لو مش شغال، بيظهر تنبيه واضح في أعلى الصفحة.
-- **الشاشة بتفضل صاحية:** بـ Wake Lock لو المتصفح بيدعمه. التاب المخفي بيتأخر لحد دقيقة، فالمطلوب من المحل يسيب الأدمن ظاهر، ومكتوب جنب زرار الصوت.
-- **الصوت بيتكرر كل 30 ثانية:** طول ما في أوردر `new` محدش فتحه على الجهاز ده.
-- **الفتح ليه شروط:** رسم توصيل، ورقم محل، ومنطقة واحدة على الأقل، وصنف واحد متاح. ومسح آخر منطقة والطلب مفتوح بيترفض.
+- **Une requête toutes les 15 secondes plutôt qu'un WebSocket :** un ou deux appareils seulement, et la reprise après coupure ou déploiement est plus simple.
+- **Le son exige d'abord un clic :** le navigateur le bloque sinon. S'il ne fonctionne pas, une alerte claire apparaît en haut de la page.
+- **L'écran reste allumé :** avec Wake Lock si le navigateur le permet. Un onglet masqué prend jusqu'à une minute de retard ; le magasin doit donc laisser l'admin visible, et c'est écrit à côté du bouton du son.
+- **Le son se répète toutes les 30 secondes** tant qu'une commande `new` n'a pas été ouverte sur cet appareil.
+- **Conditions d'ouverture :** frais de livraison, numéro du magasin, au moins une zone et un produit disponible. La suppression de la dernière zone alors que les commandes sont ouvertes est refusée.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [ ] أوردر جديد بيعمل صوت ويزود العداد خلال 20 ثانية، وأي صفحة في الأدمن مفتوحة.
-- [ ] الصوت بيقف لما الأوردر يتفتح أو يتلغي.
-- [ ] بعد الـ refresh، لو الصوت محتاج ضغطة، في تنبيه ظاهر بيقول كده.
-- [ ] النت قطع ورجع: في رسالة إن الاتصال مقطوع، والأوردرات اللي فاتت بتعمل صوت بعد الرجوع.
-- [ ] انتهاء الجلسة بيحول على الدخول، مش بيسكت.
-- [ ] فتح الطلب من غير رسم أو رقم أو مناطق أو أصناف متاحة بيترفض، والرسالة بتقول الناقص.
-- [ ] قفل الطلب بيظهر في المتجر وبيرفض `POST /api/orders`، والأوردرات القديمة بتكمل عادي.
-- [ ] عميل كان في صفحة التأكيد والطلب اتقفل بيشوف رسالة مفهومة، والسلة بتفضل.
-- [ ] العميل بياخد 403 على فتح الطلب.
-- [ ] متجرب على Chrome وSafari، والمقاسات 360 و390 و768 و1280.
+- [ ] Une nouvelle commande émet un son et augmente le compteur en moins de 20 secondes, quelle que soit la page de l'admin ouverte.
+- [ ] Le son s'arrête quand la commande est ouverte ou annulée.
+- [ ] Après un refresh, si le son exige un clic, une alerte visible l'indique.
+- [ ] Coupure réseau puis retour : un message signale la coupure, et les commandes arrivées entre-temps sonnent au retour.
+- [ ] L'expiration de la session renvoie à la connexion au lieu de rester silencieuse.
+- [ ] L'ouverture sans frais, numéro, zones ou produits disponibles est refusée, avec un message indiquant ce qui manque.
+- [ ] La fermeture apparaît dans la boutique et refuse `POST /api/orders` ; les anciennes commandes suivent leur cours.
+- [ ] Un client sur la page de confirmation au moment de la fermeture voit un message compréhensible et garde son panier.
+- [ ] Le client obtient 403 sur l'ouverture des commandes.
+- [ ] Testé sur Chrome et Safari, tailles 360, 390, 768 et 1280.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] الأدمن اللايف بيسأل كل 15 ثانية من غير أخطاء، وزرار تجربة الصوت مسموع على جهاز المحل.
-- [ ] الطلب لسه مقفول على المتجر اللايف.
+- [ ] L'admin en ligne interroge toutes les 15 secondes sans erreur, et le bouton de test du son est audible sur l'appareil du magasin.
+- [ ] Les commandes sont toujours fermées sur la boutique en ligne.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
+| 2026-12-29 | To Do | Plan rédigé |

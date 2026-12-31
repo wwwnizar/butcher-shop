@@ -16,11 +16,11 @@ export async function changeSettings(input: {
   ordersOpen: boolean
 }) {
   if (input.deliveryFeePiasters < 0) {
-    throw new AppError('INVALID_REQUEST', 'رسم التوصيل ما ينفعش يكون بالسالب.')
+    throw new AppError('INVALID_REQUEST', 'Les frais de livraison ne peuvent pas être négatifs.')
   }
   const contactPhone = parseShopPhone(input.contactPhone)
   if (input.ordersOpen && (await settings.listAreas()).length === 0) {
-    throw new AppError('INVALID_REQUEST', 'ضيف منطقة توصيل واحدة على الأقل قبل ما تفتح الطلب.')
+    throw new AppError('INVALID_REQUEST', 'Ajoutez au moins une zone de livraison avant d’ouvrir les commandes.')
   }
   await settings.saveSettings({ ...input, contactPhone })
   return getStoreInfo()
@@ -31,7 +31,7 @@ export async function addArea(input: string) {
   try {
     return await settings.createArea(name)
   } catch (error) {
-    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', `«${name}» موجودة قبل كده.`)
+    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', `La zone « ${name} » existe déjà.`)
     throw error
   }
 }
@@ -39,9 +39,9 @@ export async function addArea(input: string) {
 export async function removeArea(id: number) {
   const [{ ordersOpen }, areas] = await Promise.all([settings.readSettings(), settings.listAreas()])
   if (ordersOpen && areas.length === 1 && areas[0]?.id === id) {
-    throw new AppError('IN_USE', 'دي آخر منطقة توصيل. ضيف غيرها أو اقفل الطلب الأول.')
+    throw new AppError('IN_USE', 'C’est la dernière zone de livraison. Ajoutez-en une autre ou fermez d’abord les commandes.')
   }
   if ((await settings.deleteArea(id)) === 0) {
-    throw new AppError('NOT_FOUND', 'المنطقة دي مش موجودة.')
+    throw new AppError('NOT_FOUND', 'Cette zone n’existe pas.')
   }
 }

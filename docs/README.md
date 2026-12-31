@@ -1,35 +1,35 @@
-# مواصفات كيلو وربع
+# Spécifications de Kilo et Quart
 
-الفولدر ده هو مرجع قرارات المشروع: بنكتب المطلوب هنا الأول، وبعدين الكود بيتكتب عليه.
+Ce dossier est la référence des décisions du projet : on écrit d'abord ce qui est attendu ici, puis le code est écrit d'après ces documents.
 
-| الملف | بيجاوب على |
+| Fichier | Répond à la question |
 | --- | --- |
-| [product.md](product.md) | المنتج إيه؟ العميل والأدمن بيعملوا إيه؟ وإيه قواعد البيزنس؟ |
-| [architecture.md](architecture.md) | أجزاء النظام إيه، وكل جزء مسؤول عن إيه؟ |
-| [backend.md](backend.md) | طبقات السيرفر، وكل كود مكانه فين؟ |
-| [frontend.md](frontend.md) | الـ containers والـ components والـ state والـ routes؟ |
-| [database.md](database.md) | ليه PostgreSQL؟ والجداول شكلها إيه (ERD)؟ |
-| [auth.md](auth.md) | مين يقدر يدخل فين، وإزاي؟ |
-| [tasks](tasks/README.md) | شغالين على إيه، وكل تاسك وصلت لفين؟ |
+| [product.md](product.md) | Quel est le produit ? Que font le client et l'administrateur ? Quelles sont les règles métier ? |
+| [architecture.md](architecture.md) | Quelles sont les parties du système, et de quoi chacune est-elle responsable ? |
+| [backend.md](backend.md) | Les couches du serveur, et où va chaque code ? |
+| [frontend.md](frontend.md) | Les containers, les components, le state et les routes ? |
+| [database.md](database.md) | Pourquoi PostgreSQL ? Et à quoi ressemblent les tables (ERD) ? |
+| [auth.md](auth.md) | Qui peut accéder à quoi, et comment ? |
+| [tasks](tasks/README.md) | Sur quoi travaille-t-on, et où en est chaque tâche ? |
 
-## طريقة الشغل
+## Méthode de travail
 
-الشغل ماشي بمنهجية spec-driven: المواصفة الأول، وبعدها تاسك، وبعدها كود. كل خطوة لها سكيل في `.claude/skills`:
+Le travail suit une méthode spec-driven : d'abord la spécification, puis une tâche, puis le code. Chaque étape a son skill dans `.claude/skills` :
 
-| السكيل | بتعمل إيه | حالة التاسك بعدها |
+| Skill | Ce qu'il fait | Statut de la tâche ensuite |
 | --- | --- | --- |
-| `/plan-new-task` | بتكتب التاسك بالتمبلت وتسأل أسئلة البيزنس | To Do |
-| `/implement-task` | بتنفذ على branch حسب قواعد الباك اند والفرونت اند | Implemented |
-| `/verify-task` | كود ريفيو، وفحص الـ UI والموبايل، وشروط القبول | Verified |
-| `/finalize-task` | مراجعة أخيرة، ومرج على `main`، والتأكد من النسخة اللايف | Published |
+| `/plan-new-task` | Rédige la tâche avec le modèle et pose les questions métier | To Do |
+| `/implement-task` | Implémente sur une branche selon les règles backend et frontend | Implemented |
+| `/verify-task` | Revue de code, contrôle de l'UI et du mobile, et critères d'acceptation | Verified |
+| `/finalize-task` | Dernière relecture, merge sur `main`, et contrôle de la version en ligne | Published |
 
-الحالات والتراكر في [tasks](tasks/README.md). شرط القبول في المواصفات بيتعلم عليه `[x]` لما يتنفذ ويتجرب.
+Les statuts et le tableau de suivi sont dans [tasks](tasks/README.md). Un critère d'acceptation des spécifications est coché `[x]` une fois implémenté et testé.
 
-## مين بيقرر إيه؟
+## Qui décide quoi ?
 
-- **قرار بيزنس** (العميل يشوف إيه، السعر، سياسة الجزارة): بيتسأل لصاحب المشروع ومعاه توصية. لحد ما يرد، التوصية بتتكتب وعليها **(مقترح)**. أي تاسك هتنفذ قاعدة عليها العلامة دي لازم تسأل عنها الأول.
-- **قرار تقني:** بيتاخد على أساس القرارات الموجودة هنا، ويتكتب بسببه، ومن غير سؤال.
+- **Décision métier** (ce que voit le client, le prix, la politique de la boucherie) : elle est posée au propriétaire du projet avec une recommandation. Tant qu'il n'y a pas de réponse, la recommandation est écrite avec la mention **(proposé)**. Toute tâche qui applique une règle portant cette mention doit d'abord poser la question.
+- **Décision technique :** elle est prise à partir des décisions présentes ici, écrite avec sa raison, sans question.
 
-## أسئلة بيزنس مفتوحة
+## Questions métier ouvertes
 
-مفيش حاليًا. الأسئلة اللي قبل الإطلاق اتجاوبت كلها يوم 2026-12-29، والإجابات متثبتة في المواصفات. تفاصيل الإحصائيات لسه **(مقترح)**، وبتتسأل مع التاسك بتاعتها بعد الإطلاق.
+Aucune dans les spécifications pour le moment ; les questions sur le paiement en ligne sont dans [T18](tasks/T18-payment.md). Les questions d'avant le lancement ont toutes eu leur réponse le 2026-12-29, et les réponses sont fixées dans les spécifications. Le détail des statistiques est encore **(proposé)** et sera demandé avec sa tâche, après le lancement.

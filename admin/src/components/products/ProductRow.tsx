@@ -21,25 +21,25 @@ export function ProductRow({ product, editPath, isPending, error, onActiveChange
       <div className={styles.details}>
         <h2 className={styles.name}>{name}</h2>
         <p>
-          {formatMoney(product.pricePerKgPiasters)} للكيلو
-          {!product.isActive && <span className={styles.hidden}>مخفي من المتجر</span>}
+          {formatMoney(product.pricePerKgPiasters)}/kg
+          {!product.isActive && <span className={styles.hidden}>Masqué dans la boutique</span>}
         </p>
-        <p>المخزون: {formatWeight(product.stockGrams)}</p>
+        <p>Stock : {formatWeight(product.stockGrams)}</p>
       </div>
       <div className={styles.actions}>
-        <ButtonLink variant="secondary" to={`/products/${product.id}/stock`} aria-label={`مخزون ${name}`}>
-          المخزون
+        <ButtonLink variant="secondary" to={`/products/${product.id}/stock`} aria-label={`Stock : ${name}`}>
+          Stock
         </ButtonLink>
-        <ButtonLink variant="secondary" to={editPath} aria-label={`تعديل ${name}`}>
-          تعديل
+        <ButtonLink variant="secondary" to={editPath} aria-label={`Modifier : ${name}`}>
+          Modifier
         </ButtonLink>
         <Button
           variant="secondary"
           isPending={isPending}
-          aria-label={`${product.isActive ? 'إخفاء' : 'إظهار'} ${name}`}
+          aria-label={`${product.isActive ? 'Masquer' : 'Afficher'} : ${name}`}
           onClick={() => onActiveChange(!product.isActive)}
         >
-          {product.isActive ? 'إخفاء' : 'إظهار'}
+          {product.isActive ? 'Masquer' : 'Afficher'}
         </Button>
       </div>
       {error && <ErrorMessage>{error}</ErrorMessage>}

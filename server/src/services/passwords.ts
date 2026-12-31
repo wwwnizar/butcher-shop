@@ -11,10 +11,10 @@ const NO_USER_HASH = hashSync('no such user', COST)
 
 export async function hashPassword(password: string) {
   if (password.length < MIN_CHARACTERS) {
-    throw new AppError('INVALID_REQUEST', `الباسورد لازم يكون ${MIN_CHARACTERS} حروف على الأقل.`)
+    throw new AppError('INVALID_REQUEST', `Le mot de passe doit contenir au moins ${MIN_CHARACTERS} caractères.`)
   }
   if (Buffer.byteLength(password) > MAX_BYTES) {
-    throw new AppError('INVALID_REQUEST', 'الباسورد طويل زيادة. اختار باسورد أقصر.')
+    throw new AppError('INVALID_REQUEST', 'Le mot de passe est trop long. Choisissez-en un plus court.')
   }
   return hash(password, COST)
 }

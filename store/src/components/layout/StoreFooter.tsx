@@ -7,13 +7,16 @@ export function StoreFooter({ info }: { info: StoreInfo }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.content}>
-        {areas.length > 0 && <p>بنوصل: {areas.map(({ name }) => name).join('، ')}</p>}
+        {areas.length > 0 && <p>Nous livrons&nbsp;: {areas.map(({ name }) => name).join(', ')}</p>}
         {deliveryFeePiasters !== null && (
-          <p>التوصيل: {deliveryFeePiasters === 0 ? 'مجاني' : formatMoney(deliveryFeePiasters)}، والدفع كاش عند الاستلام</p>
+          <p>
+            Livraison&nbsp;: {deliveryFeePiasters === 0 ? 'gratuite' : formatMoney(deliveryFeePiasters)}. Paiement en
+            espèces à la réception.
+          </p>
         )}
         {contactPhone && (
           <a href={`tel:${contactPhone}`} className={styles.phone}>
-            كلمنا: <bdi dir="ltr">{contactPhone}</bdi>
+            Appelez-nous&nbsp;: {contactPhone}
           </a>
         )}
       </div>

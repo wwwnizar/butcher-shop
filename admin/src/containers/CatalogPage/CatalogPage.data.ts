@@ -9,7 +9,6 @@ import {
   updateLabel,
 } from '../../api/catalog.ts'
 import { readText } from '../../lib/form.ts'
-import { toLatinDigits } from '../../lib/numbers.ts'
 
 export async function catalogLoader({ request }: LoaderFunctionArgs) {
   const [categories, variants] = await Promise.all([
@@ -28,8 +27,8 @@ export async function catalogAction({ request }: ActionFunctionArgs) {
     if (readText(form, 'intent') === 'delete') {
       await deleteLabel(kind, id)
     } else {
-      const sortOrder = toLatinDigits(readText(form, 'sortOrder').trim())
-      if (!/^\d{1,4}$/.test(sortOrder)) return formError('الترتيب لازم يكون رقم صحيح من 0 لـ 9999.')
+      const sortOrder = readText(form, 'sortOrder').trim()
+      if (!/^\d{1,4}$/.test(sortOrder)) return formError('L’ordre doit être un nombre entier de 0 à 9999.')
       const label = { name: readText(form, 'name'), sortOrder: Number(sortOrder) }
       await (id ? updateLabel(kind, id, label) : createLabel(kind, label))
     }

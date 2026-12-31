@@ -23,9 +23,9 @@ export function ProductPage() {
 
   return (
     <>
-      <title>{`${nameOf(product)} | كيلو وربع`}</title>
+      <title>{`${nameOf(product)} | Kilo et Quart`}</title>
       <Link to="/" className={styles.back}>
-        كل الأصناف
+        Tous les produits
       </Link>
       <article className={styles.product}>
         <div className={styles.image}>
@@ -33,13 +33,13 @@ export function ProductPage() {
         </div>
         <div className={styles.details}>
           <h1>{nameOf(product)}</h1>
-          <p className={styles.price}>{formatMoney(pricePerKgPiasters)} للكيلو</p>
+          <p className={styles.price}>{formatMoney(pricePerKgPiasters)} le kilo</p>
           {description && <p className={styles.description}>{description}</p>}
-          {availableGrams === 0 && <p className={styles.soldOut}>غير متاح دلوقتي</p>}
+          {availableGrams === 0 && <p className={styles.soldOut}>Indisponible pour le moment</p>}
           {left >= STEP_GRAMS && (
             <>
               <div className={styles.choice}>
-                <WeightPicker label="الوزن" weightGrams={chosen} maxGrams={left} onWeightChange={setWeight} />
+                <WeightPicker label="Poids" weightGrams={chosen} maxGrams={left} onWeightChange={setWeight} />
                 <strong className={styles.total}>{formatMoney(priceOf(chosen, pricePerKgPiasters))}</strong>
               </div>
               <Button
@@ -48,18 +48,18 @@ export function ProductPage() {
                   setIsAdded(true)
                 }}
               >
-                أضف للسلة
+                Ajouter au panier
               </Button>
             </>
           )}
           {inCart > 0 && (
             <div className={styles.inCart}>
               <output>
-                {isAdded ? 'اتضاف. ' : ''}في سلتك {formatWeight(inCart)}
-                {left < STEP_GRAMS && '، وده كل المتاح'}
+                {isAdded ? 'Ajouté. ' : ''}Dans votre panier&nbsp;: {formatWeight(inCart)}
+                {left < STEP_GRAMS && ', soit tout le stock disponible'}
               </output>
               <ButtonLink to="/cart" variant="secondary">
-                افتح السلة
+                Voir le panier
               </ButtonLink>
             </div>
           )}

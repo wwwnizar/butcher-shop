@@ -16,7 +16,7 @@ export function FilterRow({ title, options, selectedId, linkTo }: Props) {
     <nav aria-label={title} className={styles.row}>
       <span className={styles.title}>{title}</span>
       <Link to={linkTo(null)} preventScrollReset className={styles.option} aria-current={selectedId === null}>
-        الكل
+        Tout
       </Link>
       {options.map(({ id, name }) => (
         <Link

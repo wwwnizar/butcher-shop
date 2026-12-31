@@ -9,22 +9,29 @@ type Props = { error?: string | undefined; isPending: boolean }
 export function RegisterForm({ error, isPending }: Props) {
   return (
     <Form method="post" replace className={styles.form}>
-      <TextField label="الاسم" name="name" autoComplete="name" maxLength={100} required />
-      <TextField label="رقم الموبايل" name="phone" type="tel" autoComplete="tel" dir="ltr" maxLength={30} required />
-      <TextField label="الإيميل" name="email" type="email" autoComplete="username" dir="ltr" maxLength={254} required />
+      <TextField label="Nom" name="name" autoComplete="name" maxLength={100} required />
       <TextField
-        label="الباسورد (8 حروف على الأقل)"
+        label="Numéro de téléphone"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        placeholder="06 12 34 56 78"
+        maxLength={30}
+        required
+      />
+      <TextField label="E-mail" name="email" type="email" autoComplete="username" maxLength={254} required />
+      <TextField
+        label="Mot de passe (8 caractères minimum)"
         name="password"
         type="password"
         autoComplete="new-password"
-        dir="ltr"
         minLength={8}
         required
       />
-      <p>احفظ الباسورد عندك، لأنه ما بيترجعش لو اتنسى.</p>
+      <p>Conservez bien votre mot de passe&nbsp;: il ne peut pas être récupéré en cas d’oubli.</p>
       {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
       <Button type="submit" isPending={isPending}>
-        {isPending ? 'بيسجل…' : 'اعمل الحساب'}
+        {isPending ? 'Création…' : 'Créer mon compte'}
       </Button>
     </Form>
   )

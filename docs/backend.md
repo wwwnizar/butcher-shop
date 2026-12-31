@@ -1,61 +1,61 @@
-# قواعد الباك اند
+# Règles backend
 
-السيرفر متقسم 4 طبقات، وكل طبقة لها فولدر في `server/src` ومسؤولية واحدة.
+Le serveur est divisé en 4 couches, chacune avec son dossier dans `server/src` et une seule responsabilité.
 
 ```mermaid
 flowchart TD
-  routes["routes<br/>HTTP"] --> services["services<br/>قواعد البيزنس"]
-  services --> repositories["repositories<br/>الوصول للبيانات"]
+  routes["routes<br/>HTTP"] --> services["services<br/>règles métier"]
+  services --> repositories["repositories<br/>accès aux données"]
   repositories --> data["data<br/>Prisma"]
   data --> db[("PostgreSQL")]
 ```
 
-| الطبقة | بتعمل إيه | ممنوع فيها |
+| Couche | Rôle | Interdit |
 | --- | --- | --- |
-| `routes/` | الـ path، والتأكد من شكل الطلب، والصلاحية، وكود الرد | قواعد بيزنس، أو أي وصول للبيانات |
-| `services/` | قواعد `product.md` و`auth.md`، وتحديد حدود الـ transaction | `req` و`res`، أو أي import من Prisma |
-| `repositories/` | قراءة وكتابة البيانات، بأسماء واضحة زي `deductStock` | قرارات بيزنس |
-| `data/` | الـ schema والـ client بتاع Prisma | أي منطق |
+| `routes/` | Le path, la vérification de la forme de la requête, les droits et le code de réponse | Les règles métier ou tout accès aux données |
+| `services/` | Les règles de `product.md` et `auth.md`, et les limites des transactions | `req` et `res`, ou tout import de Prisma |
+| `repositories/` | Lire et écrire les données, avec des noms clairs comme `deductStock` | Les décisions métier |
+| `data/` | Le schema et le client Prisma | Toute logique |
 
 ```
 server/
-  migrations/          الـ migrations اللي Prisma بيولدها
+  migrations/          les migrations générées par Prisma
   prisma.config.ts
   src/
-    index.ts           تشغيل السيرفر وقفله
-    app.ts             تجميع الـ routes والـ middleware
+    index.ts           démarrage et arrêt du serveur
+    app.ts             assemblage des routes et des middlewares
     routes/            products.routes.ts
     services/          products.service.ts
-    repositories/      products.repository.ts، transaction.ts
-    data/              contract.prisma، والملفات المولدة منه، وdb.ts
-    middleware/        الدخول والصلاحيات والأخطاء
-    errors.ts          أخطاء البيزنس بأكوادها
+    repositories/      products.repository.ts, transaction.ts
+    data/              contract.prisma, les fichiers qui en sont générés, db.ts
+    middleware/        connexion, droits et erreurs
+    errors.ts          erreurs métier avec leurs codes
 ```
 
-كل دومين له ملف بنفس الاسم في كل طبقة محتاجها: `products` (ومعاه الكاتيجوريز والفاريشنز) و`stock` و`orders` و`settings` و`auth` و`stats` و`health`. الأوامر اللي بتتشغل بالإيد على السيرفر في `src/scripts/`، وبتنادي الـ services زي الـ routes.
+Chaque domaine a un fichier du même nom dans chaque couche qui en a besoin : `products` (avec les catégories et les variantes), `stock`, `orders`, `settings`, `auth`, `stats` et `health`. Les commandes lancées à la main sur le serveur sont dans `src/scripts/` et appellent les services comme le font les routes.
 
-## القواعد
+## Règles
 
-1. **الاتجاه لتحت بس:** كل طبقة بتستورد من اللي تحتها مباشرة، ومن غير ما تنط طبقة. حتى العملية البسيطة بتعدي على الـ service.
-2. **الـ transaction بيقررها الـ service:** بينادي `runInTransaction` من `repositories/transaction.ts`، وبيمرر الـ transaction للـ repositories.
-3. **شكل الطلب غير قاعدة البيزنس:** الـ route بيتأكد بـ Zod إن الوزن رقم صحيح. والـ service بيتأكد إنه 250 جرام على الأقل.
-4. **الأخطاء:** الـ service بيرمي خطأ بكود زي `OUT_OF_STOCK`، والـ middleware بيحوله لرد HTTP. تفاصيل الأخطاء غير المتوقعة بتروح للـ logs بس، ومن غير بيانات حساسة.
-5. **التحديثات المتزامنة بشرط:** خصم المخزون وتغيير الحالة بيحطوا الشرط جوه نفس الـ update وبيراجعوا عدد الصفوف اللي اتغيرت. ممنوع نقرا القيمة وبعدين نكتبها.
-6. **القيود في الـ schema:** `@unique` و`@@check` والـ foreign keys هي خط الدفاع الأخير، والـ service هو اللي بيدي رسالة واضحة.
-7. **الـ SQL المباشر:** في الـ repositories بس، ولما Prisma ما يقدرش يعبر عن الاستعلام زي بعض الإحصائيات، وبـ parameters دايمًا.
+1. **Une seule direction, vers le bas :** chaque couche importe celle juste en dessous, sans en sauter. Même l'opération la plus simple passe par le service.
+2. **C'est le service qui décide des transactions :** il appelle `runInTransaction` de `repositories/transaction.ts` et passe la transaction aux repositories.
+3. **La forme de la requête n'est pas la règle métier :** la route vérifie avec Zod que le poids est un entier ; le service vérifie qu'il est d'au moins 250 grammes.
+4. **Erreurs :** le service lève une erreur avec un code comme `OUT_OF_STOCK`, et le middleware la convertit en réponse HTTP. Le détail des erreurs inattendues va uniquement dans les logs, sans données sensibles.
+5. **Mises à jour concurrentes conditionnelles :** la déduction de stock et le changement de statut placent la condition dans la mise à jour elle-même et vérifient le nombre de lignes modifiées. Il est interdit de lire la valeur puis de l'écrire.
+6. **Contraintes dans le schema :** `@unique`, `@@check` et les foreign keys sont la dernière ligne de défense ; c'est le service qui fournit un message clair.
+7. **SQL direct :** uniquement dans les repositories, quand Prisma ne peut pas exprimer la requête (certaines statistiques), et toujours avec des paramètres.
 
-## الـ migrations
+## Migrations
 
-1. عدل `contract.prisma`.
-2. ولد ملفات الـ contract، وبعدها ولد الـ migration باسم واضح.
-3. راجع الـ SQL قبل التنفيذ. Prisma بينفذ الأوامر اللي بتمسح بيانات من غير ما يسأل.
-4. كل الملفات المولدة بتدخل الـ git، ومعاها `migrations/app/refs/db.json`. منه Prisma بيعرف الـ migration الجديدة هتكمل على إيه. لو ظهر تحذير `MIGRATION.PLAN_ORIGIN_FORKS`، امسح الـ migration اللي لسه متولدة، وشغل `npx prisma db migrate`، وولدها تاني.
-5. الـ migration اللي اتنشرت ما بتتعدلش. التصحيح في migration جديدة.
-6. لازم النسخة القديمة من الكود تفضل شغالة بعد الـ migration: نضيف في نشر، ونشيل القديم في نشر بعد نشر ناجح.
-7. الـ migration اللي بتستنى جدول مشغول أكتر من 10 ثواني بتقف وتفشل، عشان ما توقفش الموقع وراها. النشر يتعاد في وقت أهدى.
+1. Modifiez `contract.prisma`.
+2. Générez les fichiers du contract, puis la migration avec un nom clair.
+3. Relisez le SQL avant de l'appliquer. Prisma exécute les commandes qui suppriment des données sans demander.
+4. Tous les fichiers générés sont commités dans git, y compris `migrations/app/refs/db.json` : c'est grâce à lui que Prisma sait sur quoi la nouvelle migration s'appuie. En cas d'avertissement `MIGRATION.PLAN_ORIGIN_FORKS`, supprimez la migration tout juste générée, lancez `npx prisma db migrate`, puis générez-la de nouveau.
+5. Une migration déjà déployée ne se modifie pas. La correction va dans une nouvelle migration.
+6. L'ancienne version du code doit continuer à fonctionner après la migration : on ajoute dans un déploiement, et on retire l'ancien dans un déploiement ultérieur à un déploiement réussi.
+7. Une migration qui attend une table occupée plus de 10 secondes s'arrête et échoue, pour ne pas bloquer le site derrière elle. Relancez le déploiement à un moment plus calme.
 
-## الاختبارات
+## Tests
 
-- `npm test` بـ `node:test`، على PostgreSQL حقيقي وقاعدة مؤقتة.
-- الـ services هي الأهم: كل قاعدة بيزنس لها اختبار نجاح واختبار رفض.
-- أي endpoint محمي له اختبار 401 واختبار 403.
+- `npm test` avec `node:test`, sur un vrai PostgreSQL et une base temporaire.
+- Les services sont les plus importants : chaque règle métier a un test de succès et un test de refus.
+- Tout endpoint protégé a un test 401 et un test 403.

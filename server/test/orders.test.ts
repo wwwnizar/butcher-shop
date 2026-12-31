@@ -27,10 +27,10 @@ beforeEach(async () => {
   admin = await sessionFor(owner)
   customer = await sessionFor(await addUser('customer@example.com', 'customer'))
   other = await sessionFor(await addUser('other@example.com', 'customer'))
-  mince = await stocked('مفروم', 40_000, 10_000)
-  steak = await stocked('ستيك', 70_000, 10_000)
-  areaId = (await DeliveryArea.create({ name: 'المعادي' })).id
-  await StoreSettings.create({ id: 1, deliveryFeePiasters: FEE, contactPhone: '19000', ordersOpen: true })
+  mince = await stocked('Haché', 40_000, 10_000)
+  steak = await stocked('Steak', 70_000, 10_000)
+  areaId = (await DeliveryArea.create({ name: 'Paris 11e' })).id
+  await StoreSettings.create({ id: 1, deliveryFeePiasters: FEE, contactPhone: '0123456789', ordersOpen: true })
 })
 
 after(async () => {
@@ -39,7 +39,7 @@ after(async () => {
 })
 
 async function stocked(variant: string, pricePerKgPiasters: number, grams: number) {
-  const { id } = await addProduct('أنجس', variant, { pricePerKgPiasters, stockGrams: grams })
+  const { id } = await addProduct('Angus', variant, { pricePerKgPiasters, stockGrams: grams })
   await StockMovement.create({ productId: id, userId: adminId, changeGrams: grams, reason: 'restock' })
   return id
 }
@@ -54,9 +54,9 @@ function place(items: Line[], more: object = {}, session: string | undefined = c
     body: {
       requestId: randomUUID(),
       items: lines(...items),
-      contactPhone: '01012345678',
+      contactPhone: '0612345678',
       deliveryAreaId: areaId,
-      deliveryAddress: 'شارع 9',
+      deliveryAddress: '9 rue de la Paix',
       ...more,
     },
   })
@@ -81,10 +81,10 @@ async function stockOf(productId: number) {
 }
 
 test('an order takes the stock and adds the delivery to the total', async () => {
-  const { status, body } = await place([[mince, 1250], [steak, 1000]], { notes: ' من غير دهن ' })
+  const { status, body } = await place([[mince, 1250], [steak, 1000]], { notes: ' Sans gras ' })
   assert.equal(status, 201)
   const { order } = body
-  assert.deepEqual([order.status, order.notes, order.isTotalFinal], ['new', 'من غير دهن', false])
+  assert.deepEqual([order.status, order.notes, order.isTotalFinal], ['new', 'Sans gras', false])
   assert.deepEqual(order.items.map((i: any) => i.lineTotalPiasters), [50_000, 70_000])
   assert.equal(order.totalPiasters, 50_000 + 70_000 + FEE)
   assert.deepEqual([await stockOf(mince), await stockOf(steak)], [8750, 9000])
@@ -106,7 +106,7 @@ test('weights and carts that break the rules are refused', async () => {
 })
 
 test('of two for the last kilo, one gets it', async () => {
-  const last = await stocked('كباب', 40_000, 1000)
+  const last = await stocked('Cubes', 40_000, 1000)
   const answers = await Promise.all([place([[last, 1000]]), place([[last, 1000]], {}, other)])
   assert.deepEqual(answers.map((a) => a.status).toSorted((a, b) => a - b), [201, 409])
   assert.equal(await stockOf(last), 0)
@@ -115,7 +115,7 @@ test('of two for the last kilo, one gets it', async () => {
 test('one product that is short refuses the whole order, by name', async () => {
   const answer = await place([[mince, 1000], [steak, 10_250]])
   assert.equal(codeOf(answer), 'OUT_OF_STOCK')
-  assert.match(answer.body.error.message, /ستيك/)
+  assert.match(answer.body.error.message, /Steak/)
   assert.deepEqual([await stockOf(mince), await stockOf(steak)], [10_000, 10_000])
   assert.equal((await Order.all()).length, 0)
 })
@@ -136,7 +136,7 @@ test('sending an order again with other details does not pass for the first one'
   const requestId = randomUUID()
   await place([[mince, 250]], { requestId })
   assert.equal((await place([[mince, 250]], { requestId })).status, 201)
-  for (const changes of [{ deliveryAddress: 'شارع 10' }, { notes: 'x' }, { contactPhone: '01112345678' }]) {
+  for (const changes of [{ deliveryAddress: '10 rue de la Paix' }, { notes: 'x' }, { contactPhone: '0712345678' }]) {
     assert.equal(codeOf(await place([[mince, 250]], { requestId, ...changes })), 'ALREADY_EXISTS')
   }
   assert.equal(codeOf(await place([[mince, 500]], { requestId })), 'ALREADY_EXISTS')
@@ -145,7 +145,7 @@ test('sending an order again with other details does not pass for the first one'
 })
 
 test('a total that is too large to store is refused', async () => {
-  const gold = await stocked('ذهب', 1_000_000_000, 10_000)
+  const gold = await stocked('Or', 1_000_000_000, 10_000)
   assert.equal(codeOf(await place([[gold, 2500]])), 'INVALID_REQUEST')
   const order = await placed([gold, 1000])
   await move(order, 'preparing')

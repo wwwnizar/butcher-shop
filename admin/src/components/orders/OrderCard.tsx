@@ -12,18 +12,18 @@ export function OrderCard({ order }: { order: Order }) {
       <div className={styles.line}>
         <h2 className={styles.number}>
           <Link to={`/orders/${order.id}`} className={styles.link}>
-            أوردر رقم {order.id}
+            Commande n° {order.id}
           </Link>
         </h2>
         <StatusBadge status={order.status} />
       </div>
       <p>
-        {order.customerName}، {order.deliveryAreaName}
+        {order.customerName}, {order.deliveryAreaName}
       </p>
       <p className={styles.items}>
         {order.items
           .map((item) => `${item.name} ${formatWeight(item.actualWeightGrams ?? item.orderedWeightGrams)}`)
-          .join('، ')}
+          .join(' · ')}
       </p>
       <p className={styles.line}>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>

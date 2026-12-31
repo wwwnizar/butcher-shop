@@ -1,78 +1,78 @@
-# T06: تصفح المتجر
+# T06 : Parcours de la boutique
 
 | | |
 | --- | --- |
-| **الحالة** | Verified |
-| **الجزء** | Backend + Store |
-| **الـ branch** | `t04-order-flow` |
-| **المواصفات** | [product.md](../product.md) (المتجر، والوزن والسعر)، و[frontend.md](../frontend.md) |
-| **محتاجة قبلها** | [T04](T04-stock.md) و[T05](T05-product-images.md) |
+| **Statut** | Verified |
+| **Partie** | Backend + Store |
+| **Branche** | `t04-order-flow` |
+| **Spécifications** | [product.md](../product.md) (boutique, poids et prix), [frontend.md](../frontend.md) |
+| **Dépend de** | [T04](T04-stock.md) et [T05](T05-product-images.md) |
 
-## What: هنبني إيه؟
+## Quoi : qu'est-ce qu'on construit ?
 
-أي زائر يفتح المتجر من موبايله، ويختار نوع اللحمة والتقطيع، ويشوف الصورة وسعر الكيلو، ويختار الوزن ويشوف تمنه.
+Tout visiteur ouvre la boutique sur son mobile, choisit le type de viande et la découpe, voit l'image et le prix au kilo, choisit le poids et voit son prix.
 
-**جوه التاسك:**
+**Dans la tâche :**
 
-- API الكتالوج العام.
-- أساس المتجر: React Router، والـ layout، وشكل البراند، وصفحات الخطأ و«مش موجود».
-- صفحة الأصناف بالفلتر، وصفحة الصنف باختيار الوزن.
+- L'API publique du catalogue.
+- Le socle de la boutique : React Router, le layout, l'identité de la marque, les pages d'erreur et « Page introuvable ».
+- La page des produits avec le filtre, et la page produit avec le choix du poids.
 
-**بره التاسك:**
+**Hors de la tâche :**
 
-- زرار «أضف للسلة»: في [T09](T09-cart.md)، لأن السلة لها state لوحدها.
-- البحث بالكتابة: الكتالوج قايمة قصيرة، والفلترين كفاية.
+- Le bouton « Ajouter au panier » : dans [T09](T09-cart.md), car le panier a son propre state.
+- La recherche par saisie : le catalogue est une courte liste, les deux filtres suffisent.
 
-## Why: بنبنيها ليه؟
+## Pourquoi : pour quelle raison ?
 
-**المشكلة:** المتجر اللايف صفحة فيها اسم البراند بس.
+**Le problème :** la boutique en ligne n'est qu'une page avec le nom de la marque.
 
-**ليه دي مشكلة؟** العميل مالوش طريقة يعرف بيها المتاح والأسعار غير إنه يكلم المحل. وكل خطوات الطلب الجاية بتبدأ من الصفحة دي.
+**Pourquoi c'est un problème :** le client n'a aucun moyen de connaître les produits et les prix sans appeler le magasin. Toutes les étapes de commande partent de cette page.
 
-## Working steps: خطوات الشغل
+## Étapes de travail
 
-1. **الـ service:** في `products.service.ts`: الأصناف الظاهرة بس، والمتاح للطلب من كل صنف.
-2. **قاعدة الوزن:** `services/weight.ts` فيه الحد الأدنى والمضاعفات وحساب السعر، وT10 هتستخدم نفس الدوال.
-3. **الـ routes:** `GET /api/categories` و`/variants` و`/products` و`/products/:id`.
-4. **أساس المتجر:** `routes.tsx`، و`api/client.ts`، و`StoreLayout`، وألوان ومسافات البراند في `index.css`.
-5. **الـ containers:** `ProductsPage` والفلتر في الـ URL، و`ProductPage`، و`NotFoundPage`.
-6. **الـ components:** `components/products` فيه `ProductCard` و`CatalogFilters` و`WeightPicker`.
-7. **العرض:** `lib/money.ts` و`lib/weight.ts`.
+1. **Service :** dans `products.service.ts` : seulement les produits visibles, et la quantité commandable de chacun.
+2. **Règle du poids :** `services/weight.ts` avec le minimum, les multiples et le calcul du prix ; T10 utilisera les mêmes fonctions.
+3. **Routes :** `GET /api/categories`, `/variants`, `/products` et `/products/:id`.
+4. **Socle de la boutique :** `routes.tsx`, `api/client.ts`, `StoreLayout`, couleurs et espacements de la marque dans `index.css`.
+5. **Containers :** `ProductsPage` avec le filtre dans l'URL, `ProductPage`, `NotFoundPage`.
+6. **Components :** `components/products` avec `ProductCard`, `CatalogFilters` et `WeightPicker`.
+7. **Affichage :** `lib/money.ts` et `lib/weight.ts`.
 
-## Open questions: أسئلة البيزنس
+## Questions ouvertes : questions métier
 
-مفيش. حد الـ 250 جرام اتعتمد (2026-12-29).
+Aucune. La limite de 250 grammes est validée (2026-12-29).
 
-## القرارات التقنية
+## Décisions techniques
 
-- **الـ API بيرجع `availableGrams` بدل الرصيد:** الرصيد مقرب لتحت لأقرب 250 جرام. لو طلع صفر الصنف «غير متاح».
-- **الفلتر بيعرض الاختيارات اللي فيها أصناف ظاهرة بس:** عشان العميل ما يوصلش لصفحة فاضية.
-- **السعر المعروض محسوب في المتصفح للعرض بس:** بنفس طريقة التقريب، والسيرفر بيحسبه من تاني وقت الطلب.
+- **L'API renvoie `availableGrams` au lieu du solde :** le solde arrondi à l'inférieur au multiple de 250 grammes. À zéro, le produit est « Indisponible ».
+- **Le filtre ne propose que les choix ayant des produits visibles :** pour que le client n'arrive pas sur une page vide.
+- **Le prix affiché est calculé dans le navigateur, pour l'affichage seulement,** avec le même arrondi ; le serveur le recalcule à la commande.
 
-## شروط القبول
+## Critères d'acceptation
 
-قبل النشر (Verified):
+Avant le déploiement (Verified) :
 
-- [x] زائر من غير حساب بيشوف الأصناف وأسعارها، ويفلتر بالكاتيجوري أو بالفاريشن أو بالاتنين.
-- [x] لينك فيه فلتر بيفتح على نفس النتيجة، وزرار الرجوع شغال.
-- [x] صنف مخفي مش ظاهر في القايمة، ولينكه المباشر بيفتح «مش موجود».
-- [x] صنف رصيده 200 جرام بيظهر «غير متاح» وما ينفعش يتختار له وزن.
-- [x] 1250 جرام من صنف سعره 400 جنيه بتعرض 500 جنيه.
-- [x] الوزن بيزيد وينقص 250 جرام، وما بينزلش عن 250 ولا بيعدي المتاح.
-- [x] رد الـ API ما فيهوش `stock_grams` ولا الأصناف المخفية.
-- [x] صنف من غير صورة، واسم طويل، وكتالوج فاضي، والسيرفر واقف: كل حالة شكلها سليم.
-- [x] الصور بتتحمل وقت ما تظهر، والصفحة ما بتتنططش أثناء التحميل.
-- [x] الصفحات سليمة على 360 و390 و768 و1280، وبالكيبورد، والـ RTL مظبوط.
+- [x] Un visiteur sans compte voit les produits et leurs prix, et filtre par catégorie, variante, ou les deux.
+- [x] Un lien avec filtre ouvre le même résultat, et le bouton retour fonctionne.
+- [x] Un produit masqué n'apparaît pas dans la liste, et son lien direct ouvre « Page introuvable ».
+- [x] Un produit avec 200 grammes en stock affiche « Indisponible » et ne permet pas de choisir un poids.
+- [x] 1250 grammes d'un produit à 16 € affichent 20,00 €.
+- [x] Le poids augmente et diminue de 250 grammes, sans descendre sous 250 ni dépasser le disponible.
+- [x] La réponse de l'API ne contient ni `stock_grams` ni les produits masqués.
+- [x] Produit sans image, nom long, catalogue vide et serveur arrêté : chaque cas s'affiche correctement.
+- [x] Les images se chargent quand elles apparaissent, et la page ne saute pas pendant le chargement.
+- [x] Pages correctes à 360, 390, 768 et 1280, au clavier, et le sens de lecture est correct.
 
-بعد النشر (Published):
+Après le déploiement (Published) :
 
-- [ ] الأصناف الحقيقية ظاهرة بصورها وأسعارها على المتجر اللايف من الموبايل، من غير أخطاء في الـ console.
+- [ ] Les vrais produits apparaissent avec images et prix sur la boutique en ligne depuis un mobile, sans erreur dans la console.
 
-## السجل
+## Journal
 
-| التاريخ | الحالة | التفاصيل |
+| Date | Statut | Détails |
 | --- | --- | --- |
-| 2026-12-29 | To Do | الخطة اتكتبت |
-| 2026-12-29 | Implemented | اتنفذت مع باقي مشوار الأوردر في release واحدة، بطلب صاحب المشروع: المهم المشوار يشتغل كله للعرض |
-| 2026-12-29 | Verified | المشوار كله اتجرب في Chrome على الـ images النهائية على 4 مقاسات، ومعاه 94 اختبار سيرفر، والترقية، والنسخة السابقة على القاعدة الجديدة. مراجع مستقل ما لقاش حاجة تمنع النشر، واتصلحت أهم ملاحظاته: تكرار الأوردر بعد رد ضايع، ورسم توصيل قديم وقت التأكيد |
-| 2026-12-29 | Verified | نزلت على اللايف في 7daba9e من PR 4، والـ smoke test نجح والصفحات فتحت في Chrome. مستنية صاحب المشروع يدخل بالحسابات التجريبية ويمشي المشوار عشان تبقى Published |
+| 2026-12-29 | To Do | Plan rédigé |
+| 2026-12-29 | Implemented | Réalisée avec le reste du parcours de commande en une seule release, à la demande du propriétaire du projet : l'important est que tout le parcours fonctionne pour la démonstration |
+| 2026-12-29 | Verified | Tout le parcours testé dans Chrome sur les images finales à 4 tailles, avec 94 tests serveur, la mise à niveau et l'ancienne version sur la nouvelle base. Un relecteur indépendant n'a rien trouvé qui bloque le déploiement ; ses principales remarques sont corrigées : commande en double après une réponse perdue, et anciens frais de livraison à la confirmation |
+| 2026-12-29 | Verified | Mis en ligne dans 7daba9e depuis la PR 4, smoke test réussi et pages ouvertes dans Chrome. En attente que le propriétaire du projet se connecte avec les comptes de démonstration et fasse le parcours pour passer à Published |

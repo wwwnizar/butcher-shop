@@ -12,8 +12,8 @@ export function SettingsPage() {
   const isPending = useNavigation().formMethod === 'POST'
   return (
     <div className={styles.page}>
-      <title>الإعدادات | كيلو وربع</title>
-      <h1>الإعدادات</h1>
+      <title>Réglages | Kilo et Quart</title>
+      <h1>Réglages</h1>
       <SettingsForm settings={settings} isPending={isPending}>
         {!isPending && result && 'error' in result && <ErrorMessage>{result.error}</ErrorMessage>}
         {!isPending && result && 'message' in result && <SuccessMessage>{result.message}</SuccessMessage>}

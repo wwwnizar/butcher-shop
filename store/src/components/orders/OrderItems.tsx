@@ -10,8 +10,8 @@ export function OrderItems({ items }: { items: OrderItem[] }) {
         <li key={item.id} className={styles.item}>
           <div className={styles.details}>
             <strong>{item.name}</strong>
-            <p>طلبت {formatWeight(item.orderedWeightGrams)}</p>
-            {item.actualWeightGrams !== null && <p>الوزن الفعلي {formatWeight(item.actualWeightGrams)}</p>}
+            <p>Poids commandé&nbsp;: {formatWeight(item.orderedWeightGrams)}</p>
+            {item.actualWeightGrams !== null && <p>Poids réel&nbsp;: {formatWeight(item.actualWeightGrams)}</p>}
           </div>
           <span>{formatMoney(item.lineTotalPiasters)}</span>
         </li>

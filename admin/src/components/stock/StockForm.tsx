@@ -23,14 +23,14 @@ export function StockForm({ stockGrams, isPending, children }: Props) {
   return (
     <Form method="post" className={styles.form}>
       <ChoiceGroup
-        label="نوع الحركة"
+        label="Type de mouvement"
         name="reason"
         options={REASONS.map((value) => ({ value, label: REASON_LABELS[value] }))}
         value={reason}
         onChange={setReason}
       />
       <TextField
-        label={reason === 'correction' ? 'الرصيد اللي عديته، بالكيلو' : 'الوزن بالكيلو'}
+        label={reason === 'correction' ? 'Stock compté, en kg' : 'Poids en kg'}
         name="kilos"
         inputMode="decimal"
         maxLength={9}
@@ -40,7 +40,7 @@ export function StockForm({ stockGrams, isPending, children }: Props) {
       <input type="hidden" name="shownGrams" value={stockGrams} />
       {children}
       <Button type="submit" isPending={isPending}>
-        {isPending ? 'بيسجل…' : 'سجل'}
+        {isPending ? 'Enregistrement…' : 'Enregistrer'}
       </Button>
     </Form>
   )

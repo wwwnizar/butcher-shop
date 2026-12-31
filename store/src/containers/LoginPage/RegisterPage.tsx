@@ -10,13 +10,13 @@ export function RegisterPage() {
 
   return (
     <div className={styles.card}>
-      <title>حساب جديد | كيلو وربع</title>
-      <h1>حساب جديد</h1>
+      <title>Créer un compte | Kilo et Quart</title>
+      <h1>Créer un compte</h1>
       <RegisterForm error={result?.error} isPending={state !== 'idle'} />
       <p>
-        عندك حساب؟{' '}
+        Vous avez déjà un compte&nbsp;?{' '}
         <Link to={`/login${search}`} className={styles.link}>
-          ادخل
+          Se connecter
         </Link>
       </p>
     </div>

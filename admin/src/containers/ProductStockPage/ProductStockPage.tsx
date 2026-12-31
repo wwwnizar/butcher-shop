@@ -22,30 +22,30 @@ export function ProductStockPage() {
 
   return (
     <div className={styles.page}>
-      <title>{`مخزون ${name} | كيلو وربع`}</title>
+      <title>{`Stock : ${name} | Kilo et Quart`}</title>
       <div>
         <Link to="/products" className={styles.back}>
-          كل الأصناف
+          Tous les produits
         </Link>
-        <h1>مخزون {name}</h1>
-        <p className={styles.stock}>المتاح دلوقتي: {formatWeight(product.stockGrams)}</p>
+        <h1>Stock : {name}</h1>
+        <p className={styles.stock}>Disponible actuellement : {formatWeight(product.stockGrams)}</p>
       </div>
       <StockForm key={savedAt} stockGrams={product.stockGrams} isPending={isPending}>
         {!isPending && result && 'error' in result && result.error && <ErrorMessage>{result.error}</ErrorMessage>}
         {!isPending && result && 'message' in result && result.message && <SuccessMessage>{result.message}</SuccessMessage>}
       </StockForm>
       <section>
-        <h2>سجل الحركات</h2>
-        {movements.length === 0 ? <p>لسه مفيش حركات.</p> : <StockMovementsList movements={movements} />}
-        <nav aria-label="صفحات السجل" className={styles.pages}>
+        <h2>Historique des mouvements</h2>
+        {movements.length === 0 ? <p>Aucun mouvement pour le moment.</p> : <StockMovementsList movements={movements} />}
+        <nav aria-label="Pages de l’historique" className={styles.pages}>
           {isOlderPage && (
             <ButtonLink variant="secondary" to="?">
-              أحدث الحركات
+              Mouvements plus récents
             </ButtonLink>
           )}
           {nextBefore !== null && (
             <ButtonLink variant="secondary" to={`?before=${nextBefore}`}>
-              حركات أقدم
+              Mouvements plus anciens
             </ButtonLink>
           )}
         </nav>
