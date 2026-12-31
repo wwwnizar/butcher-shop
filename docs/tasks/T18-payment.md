@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Statut** | To Do |
+| **Statut** | Implemented |
 | **Partie** | Backend / Store / Admin |
 | **Branche** | `t18-payment` |
 | **Spécifications** | [product.md](../product.md#livraison-et-paiement) |
@@ -20,16 +20,19 @@ Le client peut payer sa commande en ligne, en euros. Les détails et les étapes
 
 ## Étapes de travail
 
-À écrire après les réponses.
+- Une commande pesée, pas encore livrée, se paie par carte sur la page de Stripe depuis « Mes commandes ».
+- Stripe confirme par webhook (`/api/payments/webhook`) ; au retour du client, le serveur le vérifie aussi.
+- Une commande payée ne change plus de poids. Annulée après paiement, elle se rembourse depuis Stripe.
+- Clés : secrets GitHub `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`, copiés sur le VPS au déploiement.
 
 ## Questions ouvertes : questions métier
 
 | Question | Recommandation | Réponse |
 | --- | --- | --- |
 | Quel prestataire de paiement ? | Stripe, avec un compte marchand | Stripe (2026-12-31). Le propriétaire du projet est en France (2026-12-31), un pays pris en charge par Stripe |
-| Les espèces restent-elles possibles ? | Oui, le paiement en ligne est une seconde option | En attente |
-| Quand le client paie-t-il ? Le total final est fixé après la pesée | Un lien de paiement du montant final, après la saisie du poids réel par l'administrateur | En attente |
-| Quels moyens de paiement ? | Cartes et portefeuilles électroniques | En attente |
+| Les espèces restent-elles possibles ? | Oui, le paiement en ligne est une seconde option | Oui (2026-12-31) |
+| Quand le client paie-t-il ? Le total final est fixé après la pesée | Un lien de paiement du montant final, après la saisie du poids réel par l'administrateur | Après la pesée (2026-12-31) |
+| Quels moyens de paiement ? | Cartes et portefeuilles électroniques | Cartes, dont Apple Pay et Google Pay (2026-12-31) |
 
 ## Décisions techniques
 
@@ -45,3 +48,4 @@ Le client peut payer sa commande en ligne, en euros. Les détails et les étapes
 | Date | Statut | Détails |
 | --- | --- | --- |
 | 2026-12-31 | To Do | Tâche ouverte, en attente des réponses métier |
+| 2026-12-31 | Implemented | Branche `t18-payment` (PR #2) : contrôles et tests réussis sur GitHub. Pas encore essayé avec Stripe, pas déployé |

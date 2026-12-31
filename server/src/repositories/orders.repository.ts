@@ -79,3 +79,14 @@ export async function saveActualWeight(
 export async function saveTotal(id: number, totalPiasters: number, tx: Transaction) {
   await tx.orm.public.Order.where({ id }).updateAndCount({ totalPiasters })
 }
+
+/** False if the order is already paid, or its total is no longer this one. */
+export async function savePaymentSession(id: number, paymentSessionId: string, totalPiasters: number) {
+  const order = db.orm.public.Order.where({ id, totalPiasters }).where((o) => o.paidAt.isNull())
+  return (await order.updateAndCount({ paymentSessionId })) === 1
+}
+
+export async function markPaid(id: number, totalPiasters: number) {
+  const order = db.orm.public.Order.where({ id, totalPiasters }).where((o) => o.paidAt.isNull())
+  return (await order.updateAndCount({ paidAt: new Date() })) === 1
+}

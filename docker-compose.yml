@@ -61,6 +61,10 @@ services:
       # "true" turns this into a public demo: the login pages show an admin and a customer
       # account that anyone can use. "false" closes both accounts.
       DEMO_ACCOUNTS: "false"
+      # Card payment. Empty keys mean cash only. STORE_URL is where Stripe sends the customer back.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STORE_URL: https://${STORE_DOMAIN:?Set STORE_DOMAIN}
       DATABASE_URL: &database_url postgres://${POSTGRES_USER:-butcher_shop}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-butcher_shop}
     depends_on:
       db:

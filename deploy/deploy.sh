@@ -47,7 +47,8 @@ if [ ! -f .env ]; then
 fi
 
 {
-  grep -vE '^(IMAGE_PREFIX|IMAGE_TAG|STORE_DOMAIN|ADMIN_DOMAIN)=' .env
+  grep -vE '^(IMAGE_PREFIX|IMAGE_TAG|STORE_DOMAIN|ADMIN_DOMAIN|STRIPE_[A-Z_]+)=' .env
+  [ ! -f stripe.env ] || cat stripe.env
   echo "IMAGE_PREFIX=$IMAGE_PREFIX"
   echo "IMAGE_TAG=$IMAGE_TAG"
   echo "STORE_DOMAIN=$STORE_DOMAIN"

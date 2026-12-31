@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { currentUser } from '../middleware/session.ts'
 import { cancelMyOrder, getMyOrder, listOrders, placeOrder } from '../services/orders.service.ts'
+import { checkPayment, startPayment } from '../services/payments.service.ts'
 import { id, idParams, MAX_INT, textId } from './request-shapes.ts'
 
 /** Mounted behind a login. Everyone works with their own orders only. */
@@ -29,4 +30,13 @@ ordersRoutes.get('/:id', async (req, res) => {
 })
 ordersRoutes.post('/:id/cancel', async (req, res) => {
   res.json({ order: await cancelMyOrder(currentUser(res).id, idParams.parse(req.params).id) })
+})
+ordersRoutes.post('/:id/payment', async (req, res) => {
+  res.json({ url: await startPayment(currentUser(res).id, idParams.parse(req.params).id) })
+})
+ordersRoutes.post('/:id/payment/check', async (req, res) => {
+  const userId = currentUser(res).id
+  const { id: orderId } = idParams.parse(req.params)
+  await checkPayment(userId, orderId)
+  res.json({ order: await getMyOrder(userId, orderId) })
 })
