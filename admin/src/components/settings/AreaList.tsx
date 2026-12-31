@@ -5,7 +5,7 @@ import styles from './AreaList.module.css'
 type Props = { areas: DeliveryArea[]; isPending: boolean; onRemove: (area: DeliveryArea) => void }
 
 export function AreaList({ areas, isPending, onRemove }: Props) {
-  if (areas.length === 0) return <p>لسه مفيش مناطق. ضيف منطقة عشان تقدر تفتح الطلب.</p>
+  if (areas.length === 0) return <p>Aucune zone pour le moment. Ajoutez une zone pour pouvoir ouvrir les commandes.</p>
   return (
     <ul className={styles.list}>
       {areas.map((area) => (
@@ -13,11 +13,11 @@ export function AreaList({ areas, isPending, onRemove }: Props) {
           <span className={styles.name}>{area.name}</span>
           <Button
             variant="secondary"
-            aria-label={`شيل ${area.name}`}
+            aria-label={`Retirer ${area.name}`}
             disabled={isPending}
             onClick={() => onRemove(area)}
           >
-            شيل
+            Retirer
           </Button>
         </li>
       ))}

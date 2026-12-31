@@ -6,11 +6,11 @@ export function OrderTotals({ order }: { order: Order }) {
   return (
     <dl className={styles.totals}>
       <div>
-        <dt>التوصيل</dt>
+        <dt>Livraison</dt>
         <dd>{formatMoney(order.deliveryFeePiasters)}</dd>
       </div>
       <div className={styles.total}>
-        <dt>{order.isTotalFinal ? 'المطلوب من العميل' : 'الإجمالي التقريبي'}</dt>
+        <dt>{order.isTotalFinal ? 'À payer par le client' : 'Total estimé'}</dt>
         <dd>{formatMoney(order.totalPiasters)}</dd>
       </div>
     </dl>

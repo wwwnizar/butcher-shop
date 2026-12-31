@@ -14,7 +14,7 @@ export function AreasSection({ areas }: { areas: DeliveryArea[] }) {
   const action = '/settings/areas'
   return (
     <section className={styles.areas}>
-      <h2>مناطق التوصيل</h2>
+      <h2>Zones de livraison</h2>
       <AreaList
         areas={areas}
         isPending={isPending}
@@ -22,9 +22,9 @@ export function AreasSection({ areas }: { areas: DeliveryArea[] }) {
       />
       <fetcher.Form method="post" action={action} className={styles.add}>
         {/* Empty again after it is saved. */}
-        <TextField key={result && 'savedAt' in result ? result.savedAt : 0} label="منطقة جديدة" name="name" maxLength={60} autoComplete="off" required />
+        <TextField key={result && 'savedAt' in result ? result.savedAt : 0} label="Nouvelle zone" name="name" maxLength={60} autoComplete="off" required />
         <Button type="submit" isPending={isPending}>
-          ضيف
+          Ajouter
         </Button>
       </fetcher.Form>
       {!isPending && result && 'error' in result && <ErrorMessage>{result.error}</ErrorMessage>}

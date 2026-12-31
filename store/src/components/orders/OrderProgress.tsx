@@ -3,7 +3,7 @@ import styles from './OrderProgress.module.css'
 import { STATUS_LABELS, STEPS } from './status.ts'
 
 export function OrderProgress({ status }: { status: OrderStatus }) {
-  if (status === 'cancelled') return <p className={styles.cancelled}>الأوردر ده اتلغى</p>
+  if (status === 'cancelled') return <p className={styles.cancelled}>Cette commande a été annulée</p>
   const current = STEPS.indexOf(status)
   return (
     <ol className={styles.steps}>

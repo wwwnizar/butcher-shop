@@ -20,11 +20,11 @@ export function OrdersPage() {
 
   return (
     <div className={styles.page}>
-      <title>الأوردرات | كيلو وربع</title>
-      <h1>الأوردرات</h1>
-      <FilterLinks label="فلتر الحالة" param="status" options={STATUSES} selectedId={status} />
+      <title>Commandes | Kilo et Quart</title>
+      <h1>Commandes</h1>
+      <FilterLinks label="Filtrer par statut" param="status" options={STATUSES} selectedId={status} />
       {orders.length === 0 ? (
-        <p>{status ? 'مفيش أوردرات بالحالة دي.' : 'لسه مفيش أوردرات. أول أوردر هيظهر هنا لوحده.'}</p>
+        <p>{status ? 'Aucune commande avec ce statut.' : 'Aucune commande pour le moment. La première s’affichera ici automatiquement.'}</p>
       ) : (
         <ul className={styles.list}>
           {orders.map((order) => (
@@ -35,7 +35,7 @@ export function OrdersPage() {
       {nextBefore !== null && (
         <div>
           <ButtonLink variant="secondary" to={`?${older.toString()}`}>
-            أوردرات أقدم
+            Commandes plus anciennes
           </ButtonLink>
         </div>
       )}

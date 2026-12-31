@@ -4,9 +4,9 @@ import { TextField } from '../ui/TextField.tsx'
 export function LabelFields({ label }: { label: LabelInput }) {
   return (
     <>
-      <TextField label="الاسم" name="name" defaultValue={label.name} maxLength={60} autoComplete="off" required />
+      <TextField label="Nom" name="name" defaultValue={label.name} maxLength={60} autoComplete="off" required />
       <TextField
-        label="الترتيب (الأصغر بيظهر الأول)"
+        label="Ordre (le plus petit s’affiche en premier)"
         name="sortOrder"
         defaultValue={label.sortOrder}
         inputMode="numeric"

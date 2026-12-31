@@ -11,8 +11,8 @@ export function StoreLayout() {
   return (
     <div className={styles.page}>
       <StoreHeader userName={user?.name ?? null} cartCount={useCart().length} />
-      {isDemo && <p className={styles.notice}>موقع تجريبي: ما تكتبش بيانات حقيقية، والأوردرات مش بتتوصل.</p>}
-      {!info.ordersOpen && <p className={styles.notice}>الطلب من الموقع مقفول دلوقتي. تقدر تتفرج وتجهز سلتك.</p>}
+      {isDemo && <p className={styles.notice}>Site de démonstration&nbsp;: ne saisissez pas de données réelles, les commandes ne sont pas livrées.</p>}
+      {!info.ordersOpen && <p className={styles.notice}>Les commandes en ligne sont fermées pour le moment. Vous pouvez parcourir les produits et préparer votre panier.</p>}
       <main className={styles.main} aria-busy={state === 'loading'}>
         <Outlet />
       </main>

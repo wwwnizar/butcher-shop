@@ -23,22 +23,22 @@ export function CheckoutPage() {
   if (!canOrder || !info.ordersOpen) {
     return (
       <PageMessage>
-        <title>تأكيد الأوردر | كيلو وربع</title>
-        <h1>{info.ordersOpen ? 'راجع سلتك الأول' : 'الطلب مقفول دلوقتي'}</h1>
+        <title>Confirmation de commande | Kilo et Quart</title>
+        <h1>{info.ordersOpen ? 'Vérifiez d’abord votre panier' : 'Les commandes sont fermées pour le moment'}</h1>
         {result?.error && <p>{result.error}</p>}
-        <ButtonLink to="/cart">افتح السلة</ButtonLink>
+        <ButtonLink to="/cart">Voir le panier</ButtonLink>
       </PageMessage>
     )
   }
   return (
     <>
-      <title>تأكيد الأوردر | كيلو وربع</title>
-      <h1>تأكيد الأوردر</h1>
+      <title>Confirmation de commande | Kilo et Quart</title>
+      <h1>Confirmation de commande</h1>
       <CheckoutForm areas={info.areas} phone={user.phone ?? ''} error={result?.error} isPending={isPending}>
         <ul className={styles.items}>
           {items.map(({ productId, product, weightGrams }) => (
             <li key={productId}>
-              {product && nameOf(product)}: {formatWeight(weightGrams)}
+              {product && nameOf(product)}&nbsp;: {formatWeight(weightGrams)}
             </li>
           ))}
         </ul>

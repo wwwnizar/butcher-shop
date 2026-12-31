@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Form } from 'react-router'
 import type { Settings } from '../../api/settings.ts'
-import { toPoundsText } from '../../lib/money.ts'
+import { toEurosText } from '../../lib/money.ts'
 import { Button } from '../ui/Button.tsx'
 import { Checkbox } from '../ui/Checkbox.tsx'
 import { TextField } from '../ui/TextField.tsx'
@@ -13,21 +13,21 @@ export function SettingsForm(props: { settings: Settings; isPending: boolean; ch
   const { deliveryFeePiasters, contactPhone, ordersOpen } = settings
   return (
     <Form method="post" className={styles.form}>
-      <Checkbox label="استقبال الأوردرات من الموقع" name="ordersOpen" defaultChecked={ordersOpen} />
+      <Checkbox label="Accepter les commandes en ligne" name="ordersOpen" defaultChecked={ordersOpen} />
       <TextField
-        label="رسم التوصيل بالجنيه"
+        label="Frais de livraison (€)"
         name="fee"
-        defaultValue={deliveryFeePiasters === null ? '' : toPoundsText(deliveryFeePiasters)}
+        defaultValue={deliveryFeePiasters === null ? '' : toEurosText(deliveryFeePiasters)}
         inputMode="decimal"
         autoComplete="off"
         maxLength={8}
         required
       />
       <TextField
-        label="رقم المحل اللي بيظهر للعملاء"
+        label="Téléphone de la boutique affiché aux clients"
         name="phone"
         type="tel"
-        dir="ltr"
+        autoComplete="off"
         defaultValue={contactPhone ?? ''}
         maxLength={30}
         required
@@ -35,7 +35,7 @@ export function SettingsForm(props: { settings: Settings; isPending: boolean; ch
       {children}
       <div>
         <Button type="submit" isPending={isPending}>
-          {isPending ? 'بيحفظ…' : 'حفظ'}
+          {isPending ? 'Enregistrement…' : 'Enregistrer'}
         </Button>
       </div>
     </Form>

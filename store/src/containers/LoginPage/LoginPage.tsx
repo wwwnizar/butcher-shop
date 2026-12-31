@@ -12,14 +12,14 @@ export function LoginPage() {
 
   return (
     <div className={styles.card}>
-      <title>دخول | كيلو وربع</title>
-      <h1>دخول</h1>
+      <title>Connexion | Kilo et Quart</title>
+      <h1>Connexion</h1>
       {demoAccount && <DemoLogin account={demoAccount} isPending={isPending} />}
       <LoginForm error={result?.error} isPending={isPending} />
       <p>
-        أول مرة هنا؟{' '}
+        Première visite&nbsp;?{' '}
         <Link to={`/register${search}`} className={styles.link}>
-          اعمل حساب
+          Créer un compte
         </Link>
       </p>
     </div>

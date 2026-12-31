@@ -11,10 +11,10 @@ export function LoginPage() {
 
   return (
     <main className={styles.page}>
-      <title>دخول | كيلو وربع</title>
+      <title>Connexion | Kilo et Quart</title>
       <div className={styles.card}>
-        <h1 className={styles.title}>كيلو وربع</h1>
-        <p className={styles.subtitle}>إدارة المتجر</p>
+        <h1 className={styles.title}>Kilo et Quart</h1>
+        <p className={styles.subtitle}>Administration de la boutique</p>
         {demoAccount && <DemoLogin account={demoAccount} isPending={state !== 'idle'} />}
         <LoginForm error={result?.error} isPending={state !== 'idle'} />
       </div>

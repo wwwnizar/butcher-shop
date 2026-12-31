@@ -6,14 +6,14 @@ export function OrderDelivery({ order }: { order: Order }) {
     <section className={styles.delivery}>
       <h2>{order.customerName}</h2>
       <a href={`tel:${order.contactPhone}`} className={styles.phone}>
-        اتصل: <bdi dir="ltr">{order.contactPhone}</bdi>
+        Appeler : {order.contactPhone}
       </a>
       <p>
-        {order.deliveryAreaName}، {order.deliveryAddress}
+        {order.deliveryAreaName}, {order.deliveryAddress}
       </p>
       {order.notes && (
         <p className={styles.notes}>
-          <strong>ملاحظات:</strong> {order.notes}
+          <strong>Remarques :</strong> {order.notes}
         </p>
       )}
     </section>

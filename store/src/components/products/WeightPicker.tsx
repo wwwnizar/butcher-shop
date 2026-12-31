@@ -8,22 +8,22 @@ export function WeightPicker({ label, weightGrams, maxGrams, onWeightChange }: P
     <fieldset aria-label={label} className={styles.picker}>
       <button
         type="button"
-        aria-label="زود ربع كيلو"
-        disabled={weightGrams + STEP_GRAMS > maxGrams}
-        onClick={() => onWeightChange(weightGrams + STEP_GRAMS)}
-        className={styles.step}
-      >
-        +
-      </button>
-      <output className={styles.weight}>{formatWeight(weightGrams)}</output>
-      <button
-        type="button"
-        aria-label="قلل ربع كيلو"
+        aria-label="Retirer 250 g"
         disabled={weightGrams <= STEP_GRAMS}
         onClick={() => onWeightChange(weightGrams - STEP_GRAMS)}
         className={styles.step}
       >
         −
+      </button>
+      <output className={styles.weight}>{formatWeight(weightGrams)}</output>
+      <button
+        type="button"
+        aria-label="Ajouter 250 g"
+        disabled={weightGrams + STEP_GRAMS > maxGrams}
+        onClick={() => onWeightChange(weightGrams + STEP_GRAMS)}
+        className={styles.step}
+      >
+        +
       </button>
     </fieldset>
   )

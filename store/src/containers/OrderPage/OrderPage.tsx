@@ -24,16 +24,16 @@ export function OrderPage() {
 
   return (
     <div className={styles.page}>
-      <title>{`أوردر رقم ${order.id} | كيلو وربع`}</title>
+      <title>{`Commande n°\u00a0${order.id} | Kilo et Quart`}</title>
       <div>
         <Link to="/orders" className={styles.back}>
-          كل أوردراتي
+          Toutes mes commandes
         </Link>
-        <h1>أوردر رقم {order.id}</h1>
+        <h1>Commande n°&nbsp;{order.id}</h1>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
       </div>
       {params.has('placed') && canCancel && (
-        <SuccessMessage>أوردرك وصلنا. هنكلمك نتفق على ميعاد التوصيل.</SuccessMessage>
+        <SuccessMessage>Nous avons bien reçu votre commande. Nous vous appellerons pour convenir de l’heure de livraison.</SuccessMessage>
       )}
       <OrderProgress status={order.status} />
       {result?.error && !isPending && <ErrorMessage>{result.error}</ErrorMessage>}
@@ -44,30 +44,30 @@ export function OrderPage() {
         isEstimate={!order.isTotalFinal}
       />
       <section className={styles.delivery}>
-        <h2>التوصيل</h2>
+        <h2>Livraison</h2>
         <p>
-          {order.deliveryAreaName}، {order.deliveryAddress}
+          {order.deliveryAddress}, {order.deliveryAreaName}
         </p>
         <p>
-          <bdi dir="ltr">{order.contactPhone}</bdi>
+          {order.contactPhone}
         </p>
-        {order.notes && <p>ملاحظات: {order.notes}</p>}
+        {order.notes && <p>Remarques&nbsp;: {order.notes}</p>}
       </section>
       {canCancel && (
         <div>
           <Button variant="secondary" onClick={() => setIsAsking(true)}>
-            إلغاء الأوردر
+            Annuler la commande
           </Button>
         </div>
       )}
       {canCancel && isAsking && (
-        <Dialog title="تلغي الأوردر؟" onClose={() => setIsAsking(false)}>
+        <Dialog title="Annuler la commande&nbsp;?" onClose={() => setIsAsking(false)}>
           <Form method="post" onSubmit={() => setIsAsking(false)} className={styles.question}>
-            <p>مش هينفع ترجعه، بس تقدر تطلب من جديد.</p>
+            <p>Cette action est définitive, mais vous pourrez passer une nouvelle commande.</p>
             <FormActions>
-              <Button type="submit">أيوه، الغيه</Button>
+              <Button type="submit">Oui, annuler</Button>
               <Button variant="secondary" onClick={() => setIsAsking(false)}>
-                لأ، سيبه
+                Non, la conserver
               </Button>
             </FormActions>
           </Form>

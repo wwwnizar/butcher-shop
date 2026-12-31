@@ -10,7 +10,7 @@ import {
   updateProduct,
 } from '../../api/catalog.ts'
 import { readText } from '../../lib/form.ts'
-import { parsePounds } from '../../lib/money.ts'
+import { parseEuros } from '../../lib/money.ts'
 
 export async function newProductLoader({ request }: LoaderFunctionArgs) {
   const [categories, variants] = await Promise.all([
@@ -26,10 +26,10 @@ export async function editProductLoader({ request, params }: LoaderFunctionArgs)
 
 export async function saveProductAction({ request, params }: ActionFunctionArgs) {
   const form = await request.formData()
-  const pricePerKgPiasters = parsePounds(readText(form, 'price'))
+  const pricePerKgPiasters = parseEuros(readText(form, 'price'))
   if (!pricePerKgPiasters) {
     return formError(
-      'اكتب السعر بالأرقام وأكبر من صفر، وبحد أقصى رقمين بعد العلامة. مثلًا 400 أو 400.50',
+      'Saisissez un prix en chiffres, supérieur à zéro, avec deux décimales au maximum. Par exemple : 12 ou 12,50',
     )
   }
   const details = { pricePerKgPiasters, description: readText(form, 'description') }
@@ -61,8 +61,8 @@ export async function imageAction({ request, params }: ActionFunctionArgs) {
       await removeProductImage(id)
     } else {
       const photo = (await request.formData()).get('photo')
-      if (!(photo instanceof File)) return formError('اختار صورة الأول.')
-      if (photo.size > MAX_PHOTO_BYTES) return formError('الصورة أكبر من 10 ميجا. اختار صورة أصغر.')
+      if (!(photo instanceof File)) return formError('Choisissez d’abord une photo.')
+      if (photo.size > MAX_PHOTO_BYTES) return formError('La photo dépasse 10 Mo. Choisissez-en une plus légère.')
       await saveProductImage(id, photo)
     }
     return { error: undefined }

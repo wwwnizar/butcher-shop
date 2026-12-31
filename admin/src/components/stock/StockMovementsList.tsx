@@ -12,7 +12,7 @@ export function StockMovementsList({ movements }: { movements: StockMovement[] }
           <span className={styles.reason}>{REASON_LABELS[reason]}</span>
           <span className={changeGrams < 0 ? styles.out : styles.in}>{formatWeightChange(changeGrams)}</span>
           <span className={styles.details}>
-            <time dateTime={createdAt}>{formatDateTime(createdAt)}</time>، {userName}
+            <time dateTime={createdAt}>{formatDateTime(createdAt)}</time>, {userName}
           </span>
         </li>
       ))}

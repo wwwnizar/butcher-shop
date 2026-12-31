@@ -9,18 +9,11 @@ type Props = { error?: string | undefined; isPending: boolean }
 export function LoginForm({ error, isPending }: Props) {
   return (
     <Form method="post" replace className={styles.form}>
-      <TextField label="الإيميل" name="email" type="email" autoComplete="username" dir="ltr" maxLength={254} required />
-      <TextField
-        label="الباسورد"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        dir="ltr"
-        required
-      />
+      <TextField label="E-mail" name="email" type="email" autoComplete="username" maxLength={254} required />
+      <TextField label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
       {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
       <Button type="submit" isPending={isPending}>
-        {isPending ? 'بيدخل…' : 'دخول'}
+        {isPending ? 'Connexion…' : 'Se connecter'}
       </Button>
     </Form>
   )

@@ -7,11 +7,11 @@ export function CatalogPage() {
   const { categories, variants } = useLoaderData<typeof catalogLoader>()
   return (
     <>
-      <title>الكتالوج | كيلو وربع</title>
-      <h1>الكتالوج</h1>
+      <title>Catalogue | Kilo et Quart</title>
+      <h1>Catalogue</h1>
       <div className={styles.sections}>
-        <CatalogSection kind="categories" title="الكاتيجوريز" hint="نوع اللحمة، زي أنجس وواجيو." labels={categories} />
-        <CatalogSection kind="variants" title="الفاريشنز" hint="شكل التقطيع، زي مفروم وستيك." labels={variants} />
+        <CatalogSection kind="categories" title="Catégories" hint="Le type de viande, par exemple Angus ou Wagyu." labels={categories} />
+        <CatalogSection kind="variants" title="Découpes" hint="La façon de découper, par exemple haché ou steak." labels={variants} />
       </div>
     </>
   )

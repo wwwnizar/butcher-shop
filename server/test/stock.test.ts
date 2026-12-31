@@ -19,7 +19,7 @@ beforeEach(async () => {
   await emptyDatabase()
   admin = await sessionFor(await addUser('owner@example.com', 'admin'))
   customer = await sessionFor(await addUser('customer@example.com', 'customer'))
-  productId = (await addProduct('أنجس', 'مفروم')).id
+  productId = (await addProduct('Angus', 'Haché')).id
 })
 
 after(async () => {
@@ -88,8 +88,14 @@ test('a correction is refused when the stock changed after it was shown', async 
   await record({ reason: 'restock', grams: 5000 })
   const answer = await record({ reason: 'correction', countedGrams: 4000, shownGrams: 3000 })
   assert.deepEqual([answer.status, codeOf(answer)], [409, 'STOCK_CHANGED'])
-  assert.match(answer.body.error.message, /5 كيلو/)
+  assert.match(answer.body.error.message, /5 kg/)
   assert.equal(await getStock(), 5000)
+})
+
+test('weights in messages have a French decimal comma', async () => {
+  await record({ reason: 'restock', grams: 1250 })
+  const answer = await record({ reason: 'waste', grams: 2000 })
+  assert.match(answer.body.error.message, /1,25 kg/)
 })
 
 test('of two at the same moment, only what the stock covers goes through', async () => {

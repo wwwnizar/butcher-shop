@@ -13,9 +13,9 @@ export function OrderItemRow({ item, children }: { item: OrderItem; children?: R
         <strong>{formatMoney(item.lineTotalPiasters)}</strong>
       </div>
       <p className={styles.details}>
-        طلب {formatWeight(item.orderedWeightGrams)}
-        {item.actualWeightGrams !== null && !children && `، والوزن الفعلي ${formatWeight(item.actualWeightGrams)}`}
-        {`، بسعر ${formatMoney(item.pricePerKgPiasters)} للكيلو`}
+        Commandé : {formatWeight(item.orderedWeightGrams)}
+        {item.actualWeightGrams !== null && !children && `, poids réel : ${formatWeight(item.actualWeightGrams)}`}
+        {`, à ${formatMoney(item.pricePerKgPiasters)}/kg`}
       </p>
       {children}
     </li>

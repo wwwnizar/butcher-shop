@@ -36,11 +36,11 @@ export function CatalogSection({ kind, title, hint, labels }: Props) {
     <section aria-label={title} className={styles.section}>
       <div className={styles.heading}>
         <h2>{title}</h2>
-        <Button onClick={() => open('save', { name: '', sortOrder: 0 })}>إضافة</Button>
+        <Button onClick={() => open('save', { name: '', sortOrder: 0 })}>Ajouter</Button>
       </div>
       <p className={styles.hint}>{hint}</p>
       {labels.length === 0 ? (
-        <p>لسه مفيش حاجة هنا. ابدأ بزرار «إضافة».</p>
+        <p>Rien pour le moment. Commencez avec le bouton « Ajouter ».</p>
       ) : (
         <LabelList
           labels={labels}
@@ -56,14 +56,14 @@ export function CatalogSection({ kind, title, hint, labels }: Props) {
             <input type="hidden" name="intent" value={dialog.intent} />
             <input type="hidden" name="id" value={dialog.label.id ?? ''} />
             <input type="hidden" name="dialog" value={dialog.number} />
-            {dialog.intent === 'save' ? <LabelFields label={dialog.label} /> : <p>المسح نهائي ومش هينفع يرجع.</p>}
+            {dialog.intent === 'save' ? <LabelFields label={dialog.label} /> : <p>La suppression est définitive et irréversible.</p>}
             {result && 'error' in result && !isPending && <ErrorMessage>{result.error}</ErrorMessage>}
             <FormActions>
               <Button type="submit" isPending={isPending}>
-                {dialog.intent === 'save' ? 'حفظ' : 'مسح'}
+                {dialog.intent === 'save' ? 'Enregistrer' : 'Supprimer'}
               </Button>
               <Button variant="secondary" disabled={isPending} onClick={close}>
-                رجوع
+                Retour
               </Button>
             </FormActions>
           </fetcher.Form>
@@ -74,6 +74,6 @@ export function CatalogSection({ kind, title, hint, labels }: Props) {
 }
 
 function dialogTitle({ intent, label }: OpenDialog) {
-  if (intent === 'delete') return `تمسح «${label.name}»؟`
-  return label.id ? `تعديل «${label.name}»` : 'إضافة جديد'
+  if (intent === 'delete') return `Supprimer « ${label.name} » ?`
+  return label.id ? `Modifier « ${label.name} »` : 'Nouvel élément'
 }

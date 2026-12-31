@@ -13,10 +13,10 @@ let angus: number, wagyu: number, mince: number, steak: number
 
 before(async () => {
   await emptyDatabase()
-  angus = (await Category.create({ name: 'أنجس' })).id
-  wagyu = (await Category.create({ name: 'واجيو' })).id
-  mince = (await Variant.create({ name: 'مفروم' })).id
-  steak = (await Variant.create({ name: 'ستيك' })).id
+  angus = (await Category.create({ name: 'Angus' })).id
+  wagyu = (await Category.create({ name: 'Wagyu' })).id
+  mince = (await Variant.create({ name: 'Haché' })).id
+  steak = (await Variant.create({ name: 'Steak' })).id
 })
 
 beforeEach(async () => {
@@ -47,8 +47,8 @@ test('the same combination cannot be added twice', async () => {
 })
 
 test('category and variant names are unique', async () => {
-  await assert.rejects(Category.create({ name: 'أنجس' }), UNIQUE_VIOLATION)
-  await assert.rejects(Variant.create({ name: 'مفروم' }), UNIQUE_VIOLATION)
+  await assert.rejects(Category.create({ name: 'Angus' }), UNIQUE_VIOLATION)
+  await assert.rejects(Variant.create({ name: 'Haché' }), UNIQUE_VIOLATION)
 })
 
 test('stock can reach zero but not go below it', async () => {

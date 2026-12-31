@@ -39,8 +39,8 @@ const get = async (path: string) => (await api.request(path)).body
 const codeOf = (answer: { body: any }) => answer.body?.error?.code
 
 test('the store shows what can be ordered, not the stock or hidden products', async () => {
-  const { id } = await addProduct('أنجس', 'مفروم', { stockGrams: 1400 })
-  const hidden = await addProduct('أنجس', 'ستيك', { isActive: false })
+  const { id } = await addProduct('Angus', 'Haché', { stockGrams: 1400 })
+  const hidden = await addProduct('Angus', 'Steak', { isActive: false })
   const { products } = await get('/api/products')
   assert.deepEqual(products.map((p: any) => [p.id, p.availableGrams]), [[id, 1250]])
   assert(!JSON.stringify(products).includes('stockGrams'))
@@ -48,7 +48,7 @@ test('the store shows what can be ordered, not the stock or hidden products', as
 })
 
 test('less than the smallest order counts as nothing', async () => {
-  const { id } = await addProduct('أنجس', 'مفروم', { stockGrams: 200 })
+  const { id } = await addProduct('Angus', 'Haché', { stockGrams: 200 })
   assert.equal((await get(`/api/products/${id}`)).product.availableGrams, 0)
 })
 
@@ -60,19 +60,25 @@ const area = (name: string, session = admin) =>
 test('the shop sets its delivery, and the store shows it', async () => {
   const nothing = { deliveryFeePiasters: null, contactPhone: null, ordersOpen: false, areas: [] }
   assert.deepEqual(await get('/api/store-info'), nothing)
-  const valid = { deliveryFeePiasters: 5000, contactPhone: '٠٢ ٢٣٤٥ ٦٧٨٩', ordersOpen: true }
+  const valid = { deliveryFeePiasters: 5000, contactPhone: '+33 (0)1 23 45 67 89', ordersOpen: true }
   assert.equal(codeOf(await settings(valid)), 'INVALID_REQUEST', 'open without an area')
-  const { id } = (await area('المعادي')).body.area
-  assert.equal(codeOf(await area(' المعادي ')), 'ALREADY_EXISTS')
+  const { id } = (await area('Paris 11e')).body.area
+  assert.equal(codeOf(await area(' Paris 11e ')), 'ALREADY_EXISTS')
   assert.equal((await settings(valid)).status, 200)
   assert.deepEqual(await get('/api/store-info'), {
     ...valid,
-    contactPhone: '0223456789',
-    areas: [{ id, name: 'المعادي' }],
+    contactPhone: '0123456789',
+    areas: [{ id, name: 'Paris 11e' }],
   })
   assert.equal(codeOf(await settings({ ...valid, deliveryFeePiasters: -1 })), 'INVALID_REQUEST')
-  assert.equal(codeOf(await settings({ ...valid, contactPhone: '123' })), 'INVALID_REQUEST')
-  assert.equal((await settings({ ...valid, deliveryFeePiasters: 0, contactPhone: '19000' })).status, 200)
+  for (const contactPhone of ['123', '19000', '0023456789', '012345678', '+20 101 234 5678']) {
+    assert.equal(codeOf(await settings({ ...valid, contactPhone })), 'INVALID_REQUEST', contactPhone)
+  }
+  for (const contactPhone of ['01.23.45.67.89', '0033 1 23 45 67 89', '06-12-34-56-78']) {
+    assert.equal((await settings({ ...valid, contactPhone })).status, 200, contactPhone)
+  }
+  assert.equal((await settings({ ...valid, deliveryFeePiasters: 0, contactPhone: '+33972123456' })).status, 200)
+  assert.equal((await get('/api/store-info')).contactPhone, '0972123456')
   const remove = { method: 'DELETE', session: admin }
   assert.equal(codeOf(await api.request(`/api/admin/delivery-areas/${id}`, remove)), 'IN_USE')
   await settings({ ...valid, ordersOpen: false })
@@ -92,28 +98,54 @@ const register = (more: object = {}, ip = `198.51.100.${++visitor}`) =>
   api.request('/api/auth/register', {
     method: 'POST',
     ip,
-    body: { name: 'منى', email: 'mona@example.com', phone: '01012345678', password: 'long enough', ...more },
+    body: { name: 'Léa', email: 'lea@example.com', phone: '0612345678', password: 'long enough', ...more },
   })
 
 test('a new customer is logged in, and is never an admin', async () => {
-  const { status, body, session } = await register({ email: ' Mona@Example.com ', role: 'admin' })
-  assert.deepEqual([status, body.user.email, body.user.isAdmin], [201, 'mona@example.com', false])
-  assert.equal((await api.request('/api/auth/me', { session })).body.user.name, 'منى')
+  const { status, body, session } = await register({ email: ' Lea@Example.com ', role: 'admin' })
+  assert.deepEqual([status, body.user.email, body.user.isAdmin], [201, 'lea@example.com', false])
+  assert.equal((await api.request('/api/auth/me', { session })).body.user.name, 'Léa')
   assert.equal((await api.request('/api/admin/orders', { session })).status, 403)
-  assert.equal(codeOf(await register({ email: 'MONA@example.com' })), 'ALREADY_EXISTS')
+  assert.equal(codeOf(await register({ email: 'LEA@example.com' })), 'ALREADY_EXISTS')
 })
 
-test('mobile numbers are stored in one form', async () => {
-  for (const [i, phone] of ['٠١٠١٢٣٤٥٦٧٨', '+20 101 234 5678', '0020-1012345678'].entries()) {
-    assert.equal((await register({ email: `p${i}@example.com`, phone })).body.user.phone, '01012345678')
+test('French mobile numbers are stored in one form', async () => {
+  const accepted = [
+    ['0612345678', '0612345678'],
+    ['06 12 34 56 78', '0612345678'],
+    ['06.12.34.56.78', '0612345678'],
+    ['06-12-34-56-78', '0612345678'],
+    ['(06) 12 34 56 78', '0612345678'],
+    ['+33 6 12 34 56 78', '0612345678'],
+    ['0033612345678', '0612345678'],
+    ['+33 (0)6 12 34 56 78', '0612345678'],
+    ['07 12 34 56 78', '0712345678'],
+  ]
+  for (const [i, [phone, stored]] of accepted.entries()) {
+    const { body } = await register({ email: `p${i}@example.com`, phone })
+    assert.equal(body.user?.phone, stored, phone)
   }
-  for (const phone of ['0101234567', '0223456789', '01312345678', '']) {
-    assert.equal(codeOf(await register({ email: 'x@example.com', phone })), 'INVALID_REQUEST')
+})
+
+test('numbers that are not French mobiles are refused', async () => {
+  const refused = [
+    '',
+    '061234567',
+    '06123456789',
+    '0123456789',
+    '0812345678',
+    '01012345678',
+    '+20 101 234 5678',
+    '+44 7700 900123',
+    '06 12 34 56 7a',
+  ]
+  for (const phone of refused) {
+    assert.equal(codeOf(await register({ email: 'x@example.com', phone })), 'INVALID_REQUEST', phone)
   }
 })
 
 test('details that are not usable are refused', async () => {
-  for (const wrong of [{ password: 'short12' }, { password: 'ا'.repeat(37) }, { name: ' ' }, { email: 'x' }]) {
+  for (const wrong of [{ password: 'short12' }, { password: 'é'.repeat(37) }, { name: ' ' }, { email: 'x' }]) {
     assert.equal(codeOf(await register(wrong)), 'INVALID_REQUEST')
   }
 })
@@ -136,7 +168,7 @@ async function upload(id: number, photo: Buffer, session: string | undefined = a
 }
 
 test('a photo is shrunk, turned upright and stripped, and replaces the one before', async () => {
-  const { id } = await addProduct('أنجس', 'مفروم')
+  const { id } = await addProduct('Angus', 'Haché')
   const photo = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: 'red' } })
     .withExif({ IFD0: { Copyright: 'secret place' } })
     .withMetadata({ orientation: 6 })
@@ -159,7 +191,7 @@ test('a photo is shrunk, turned upright and stripped, and replaces the one befor
 })
 
 test('photos are for admins, and nothing else on the server can be read', async () => {
-  const { id } = await addProduct('أنجس', 'مفروم')
+  const { id } = await addProduct('Angus', 'Haché')
   assert.equal((await upload(id, Buffer.from('x'), customer)).status, 403)
   assert.equal((await api.request('/api/images/..%2f..%2fpackage.json')).status, 404)
   assert.equal((await api.request('/api/images/')).status, 404)

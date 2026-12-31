@@ -6,8 +6,10 @@ import { toStoredImage } from './images.ts'
 import { cleanName } from './names.ts'
 import { toOrderableGrams } from './weight.ts'
 
-/** 100,000 pounds per kilo: a typing mistake, not a price. */
+/** 100,000 euros per kilo: a typing mistake, not a price. */
 const MAX_PRICE_PIASTERS = 10_000_000
+const NO_PRODUCT = 'Ce produit n’existe pas.'
+const NO_NAME = 'Ce nom n’existe pas.'
 
 export type LabelInput = { name: string; sortOrder: number }
 export type ProductChanges = {
@@ -38,7 +40,7 @@ export async function listAllProducts() {
 
 export async function getAnyProduct(id: number) {
   const product = await products.findProduct(id)
-  if (!product) throw noSuch('الصنف')
+  if (!product) throw noSuch(NO_PRODUCT)
   return toAdminProduct(product)
 }
 
@@ -50,7 +52,7 @@ export async function listStoreProducts() {
 
 export async function getStoreProduct(id: number) {
   const product = await products.findProduct(id)
-  if (!product?.isActive) throw noSuch('الصنف')
+  if (!product?.isActive) throw noSuch(NO_PRODUCT)
   return toStoreProduct(product)
 }
 
@@ -87,8 +89,8 @@ export async function addProduct(input: {
     })
     return await getAnyProduct(id)
   } catch (error) {
-    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', 'الصنف ده موجود قبل كده.')
-    if (isStillReferenced(error)) throw noSuch('الكاتيجوري أو الفاريشن')
+    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', 'Ce produit existe déjà.')
+    if (isStillReferenced(error)) throw noSuch('Cette catégorie ou cette découpe n’existe pas.')
     throw error
   }
 }
@@ -101,7 +103,7 @@ export async function changeProduct(id: number, changes: ProductChanges) {
     ...(description !== undefined && { description: cleanDescription(description) }),
     ...(isActive !== undefined && { isActive }),
   })
-  if (!found) throw noSuch('الصنف')
+  if (!found) throw noSuch(NO_PRODUCT)
   return getAnyProduct(id)
 }
 
@@ -109,20 +111,20 @@ async function saveLabel<T>(input: LabelInput, save: (label: LabelInput) => Prom
   const name = cleanName(input.name)
   try {
     const saved = await save({ name, sortOrder: input.sortOrder })
-    if (!saved) throw noSuch('الاسم')
+    if (!saved) throw noSuch(NO_NAME)
     return saved
   } catch (error) {
-    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', `«${name}» موجود قبل كده.`)
+    if (isDuplicate(error)) throw new AppError('ALREADY_EXISTS', `« ${name} » existe déjà.`)
     throw error
   }
 }
 
 async function removeLabel(remove: () => Promise<number>) {
   try {
-    if ((await remove()) === 0) throw noSuch('الاسم')
+    if ((await remove()) === 0) throw noSuch(NO_NAME)
   } catch (error) {
     if (isStillReferenced(error)) {
-      throw new AppError('IN_USE', 'مش هينفع يتمسح لأن في أصناف مربوطة بيه.')
+      throw new AppError('IN_USE', 'Suppression impossible : des produits y sont liés.')
     }
     throw error
   }
@@ -140,8 +142,8 @@ function toStoreProduct(product: Product) {
 }
 
 function checkPrice(piasters: number) {
-  if (piasters <= 0) throw new AppError('INVALID_REQUEST', 'السعر لازم يكون أكبر من صفر.')
-  if (piasters > MAX_PRICE_PIASTERS) throw new AppError('INVALID_REQUEST', 'السعر ده كبير زيادة. راجعه.')
+  if (piasters <= 0) throw new AppError('INVALID_REQUEST', 'Le prix doit être supérieur à zéro.')
+  if (piasters > MAX_PRICE_PIASTERS) throw new AppError('INVALID_REQUEST', 'Ce prix est trop élevé. Vérifiez-le.')
 }
 
 function cleanDescription(description: string | null | undefined) {
@@ -149,8 +151,8 @@ function cleanDescription(description: string | null | undefined) {
   return text ? text : null
 }
 
-function noSuch(what: string) {
-  return new AppError('NOT_FOUND', `${what} ده مش موجود.`)
+function noSuch(message: string) {
+  return new AppError('NOT_FOUND', message)
 }
 
 function toAdminProduct(product: Product) {
@@ -165,5 +167,5 @@ export function byCatalogOrder(a: Labelled, b: Labelled) {
 }
 
 function compareLabels(a: LabelInput, b: LabelInput) {
-  return a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'ar')
+  return a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'fr')
 }

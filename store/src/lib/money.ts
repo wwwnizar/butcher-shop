@@ -1,7 +1,6 @@
-const format = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 2 })
-const formatWithPiasters = new Intl.NumberFormat('ar-EG-u-nu-latn', { minimumFractionDigits: 2 })
+const format = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 
-/** 45050 becomes "450.50 جنيه". */
+/** Takes cents: 45050 becomes "450,50 €". */
 export function formatMoney(piasters: number) {
-  return `${(piasters % 100 ? formatWithPiasters : format).format(piasters / 100)} جنيه`
+  return format.format(piasters / 100)
 }

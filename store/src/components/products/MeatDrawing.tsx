@@ -11,9 +11,10 @@ export function MeatDrawing({ cut }: { cut: string }) {
 }
 
 function drawingOf(cut: string) {
-  if (cut.includes('مفروم')) return <Mince />
-  if (cut.includes('مكعبات') || cut.includes('كباب')) return <Cubes />
-  if (cut.includes('شرايح')) return <Slices />
+  const name = cut.toLocaleLowerCase('fr-FR')
+  if (name.includes('haché')) return <Mince />
+  if (name.includes('cubes') || name.includes('mijoter')) return <Cubes />
+  if (name.includes('émincé')) return <Slices />
   return <Steak />
 }
 

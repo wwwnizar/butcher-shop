@@ -12,14 +12,14 @@ const { values } = parseArgs({ options: { name: { type: 'string' }, email: { typ
 
 try {
   if (!values.name || !values.email) {
-    throw new AppError('INVALID_REQUEST', 'اكتب --name و--email.')
+    throw new AppError('INVALID_REQUEST', 'Indiquez --name et --email.')
   }
-  const password = await readSecret('الباسورد: ')
-  if ((await readSecret('الباسورد تاني: ')) !== password) {
-    throw new AppError('INVALID_REQUEST', 'الباسوردين مش زي بعض.')
+  const password = await readSecret('Mot de passe : ')
+  if ((await readSecret('Confirmez le mot de passe : ')) !== password) {
+    throw new AppError('INVALID_REQUEST', 'Les deux mots de passe sont différents.')
   }
   await createAdmin({ name: values.name, email: values.email, password })
-  console.log('تمام، تقدر تدخل الأدمن بالحساب ده.')
+  console.log('C’est fait : vous pouvez vous connecter à l’administration avec ce compte.')
 } catch (error) {
   if (!(error instanceof AppError)) throw error
   console.error(error.message)

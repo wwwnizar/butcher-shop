@@ -1,5 +1,5 @@
 import type { OrderItem } from '../../api/orders.ts'
-import { formatWeight } from '../../lib/weight.ts'
+import { formatWeight, toKilosText } from '../../lib/weight.ts'
 import { Button } from '../ui/Button.tsx'
 import { ErrorMessage } from '../ui/ErrorMessage.tsx'
 import { TextField } from '../ui/TextField.tsx'
@@ -15,21 +15,21 @@ export function WeightField({ item, error, isPending }: Props) {
       <input type="hidden" name="itemId" value={item.id} />
       <div className={styles.row}>
         <TextField
-          label={`وزن ${item.name} الفعلي بالكيلو`}
+          label={`Poids réel en kg : ${item.name}`}
           name="weight"
-          defaultValue={(item.actualWeightGrams ?? item.orderedWeightGrams) / 1000}
+          defaultValue={toKilosText(item.actualWeightGrams ?? item.orderedWeightGrams)}
           inputMode="decimal"
           autoComplete="off"
           maxLength={9}
           required
         />
         <Button type="submit" variant={isWeighed ? 'secondary' : 'primary'} isPending={isPending}>
-          {isPending ? 'بيحفظ…' : 'سجل الوزن'}
+          {isPending ? 'Enregistrement…' : 'Enregistrer le poids'}
         </Button>
       </div>
       {error && !isPending && <ErrorMessage>{error}</ErrorMessage>}
       <output className={styles.saved}>
-        {item.actualWeightGrams !== null && `متسجل: ${formatWeight(item.actualWeightGrams)}`}
+        {item.actualWeightGrams !== null && `Enregistré : ${formatWeight(item.actualWeightGrams)}`}
       </output>
     </div>
   )

@@ -9,12 +9,12 @@ import { hashPassword, isPasswordCorrect } from './passwords.ts'
 
 /** Meant to be public: the login pages show them, so anyone can try the site. */
 const ACCOUNTS = {
-  admin: { name: 'أدمن تجريبي', email: 'admin@demo.test', password: 'admin1234', phone: null },
+  admin: { name: 'Admin de démonstration', email: 'admin@demo.test', password: 'admin1234', phone: null },
   customer: {
-    name: 'عميل تجريبي',
+    name: 'Client de démonstration',
     email: 'customer@demo.test',
     password: 'customer1234',
-    phone: '01000000000',
+    phone: '0600000000',
   },
 }
 
@@ -41,10 +41,10 @@ export async function prepareDemo() {
   await openAccount('customer')
   if ((await products.listProducts()).length === 0) await addCatalog(adminId)
   if ((await listAreas()).length === 0) {
-    for (const name of ['المعادي', 'مدينة نصر', 'التجمع الخامس', 'الدقي', 'مصر الجديدة']) await createArea(name)
+    for (const name of ['Paris 11e', 'Paris 15e', 'Boulogne-Billancourt', 'Montreuil', 'Vincennes']) await createArea(name)
   }
   if ((await readSettings()).deliveryFeePiasters === null) {
-    await saveSettings({ deliveryFeePiasters: 5000, contactPhone: null, ordersOpen: true })
+    await saveSettings({ deliveryFeePiasters: 500, contactPhone: null, ordersOpen: true })
   }
 }
 
@@ -66,17 +66,17 @@ async function closeAccount({ email, password }: { email: string; password: stri
   })
 }
 
-/** [category, variant, pounds per kilo, kilos in stock, description] */
+/** [category, variant, euros per kilo, kilos in stock, description] */
 const CATALOG: [string, string, number, number, string][] = [
-  ['بلدي', 'مفروم', 420, 25, 'مفروم طازة من الفخدة، دهن قليل. ينفع للكفتة والحواوشي.'],
-  ['بلدي', 'مكعبات', 450, 18, 'مكعبات طرية للطواجن والخضار.'],
-  ['بلدي', 'كباب حلة', 440, 12, 'متقطع ومتشفي وجاهز على الحلة.'],
-  ['بلدي', 'ستيك', 520, 9, 'شرايح سميكة من بيت الكلاوي.'],
-  ['أنجس', 'مفروم', 560, 15, 'مفروم أنجس للبرجر، نسبة الدهن 20%.'],
-  ['أنجس', 'ستيك', 890, 8, 'ريب آي بتعريق واضح، سمك 3 سم.'],
-  ['أنجس', 'شرايح', 780, 6, 'شرايح رفيعة للشاورما والاستروجانوف.'],
-  ['واجيو', 'ستيك', 2400, 3, 'تعريق عالي وطعم زبدة. ربع كيلو يكفي فرد.'],
-  ['واجيو', 'مفروم', 1300, 0, 'لأطرى برجر ممكن تعمله.'],
+  ['Charolais', 'Haché', 16, 25, 'Haché frais dans la cuisse, peu gras. Idéal pour les boulettes et la bolognaise.'],
+  ['Charolais', 'Cubes', 19, 18, 'Cubes tendres pour les brochettes et les sautés aux légumes.'],
+  ['Charolais', 'À mijoter', 18, 12, 'Morceaux parés et découpés, prêts pour la cocotte.'],
+  ['Charolais', 'Steak', 28, 9, 'Tranches épaisses taillées dans le faux-filet.'],
+  ['Angus', 'Haché', 22, 15, 'Haché d’Angus pour les burgers, 20 % de matière grasse.'],
+  ['Angus', 'Steak', 45, 8, 'Entrecôte bien persillée, 3 cm d’épaisseur.'],
+  ['Angus', 'Émincé', 38, 6, 'Fines lamelles pour le bœuf Stroganoff et les poêlées.'],
+  ['Wagyu', 'Steak', 140, 3, 'Très persillé, au goût beurré. 250 g suffisent pour une personne.'],
+  ['Wagyu', 'Haché', 60, 0, 'Pour le burger le plus fondant que vous puissiez préparer.'],
 ]
 
 async function addCatalog(adminId: number) {
@@ -89,12 +89,12 @@ async function addCatalog(adminId: number) {
   for (const [sortOrder, name] of names(1).entries()) {
     variants.set(name, await products.findOrCreateVariant({ name, sortOrder }))
   }
-  for (const [category, variant, pounds, kilos, description] of CATALOG) {
+  for (const [category, variant, euros, kilos, description] of CATALOG) {
     const productId = await products.createProduct({
       categoryId: categories.get(category) ?? 0,
       variantId: variants.get(variant) ?? 0,
       description,
-      pricePerKgPiasters: pounds * 100,
+      pricePerKgPiasters: euros * 100,
     })
     const changeGrams = kilos * 1000
     if (changeGrams === 0) continue

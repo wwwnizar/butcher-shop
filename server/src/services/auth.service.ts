@@ -41,7 +41,7 @@ export async function logIn(input: { email: string; password: string; app: App; 
   // Counted before the slow password check, so parallel requests cannot get past the limit.
   const attemptKey = `${visitorKey(input.ip)} ${email}`
   if (!wrongPasswords.tryAttempt(attemptKey)) {
-    throw new AppError('TOO_MANY_ATTEMPTS', 'محاولات كتير غلط. جرب تاني بعد ربع ساعة.')
+    throw new AppError('TOO_MANY_ATTEMPTS', 'Trop de tentatives incorrectes. Réessayez dans un quart d’heure.')
   }
 
   const user = isEmail(email) ? await findUserByEmail(email) : null
@@ -49,7 +49,7 @@ export async function logIn(input: { email: string; password: string; app: App; 
   wrongPasswords.reset(attemptKey)
 
   if (input.app === 'admin' && user.role !== 'admin') {
-    throw new AppError('NOT_ALLOWED', 'الحساب ده مالوش صلاحية على الأدمن.')
+    throw new AppError('NOT_ALLOWED', 'Ce compte n’a pas accès à l’administration.')
   }
 
   const token = await runInTransaction(async (tx) => {
@@ -81,7 +81,7 @@ export async function registerCustomer(input: {
   const { name, email } = checkNameAndEmail(input)
   const phone = parseMobile(input.phone)
   if (!registrationAttempts.tryAttempt(visitorKey(input.ip))) {
-    throw new AppError('TOO_MANY_ATTEMPTS', 'اتعمل حسابات كتير من نفس المكان. جرب تاني بعد ساعة.')
+    throw new AppError('TOO_MANY_ATTEMPTS', 'Trop de comptes ont été créés depuis cette connexion. Réessayez dans une heure.')
   }
   const passwordHash = await hashPassword(input.password)
   try {
@@ -90,7 +90,7 @@ export async function registerCustomer(input: {
     return { user: toCurrentUser(user), token }
   } catch (error) {
     if (isDuplicate(error)) {
-      throw new AppError('ALREADY_EXISTS', 'الإيميل ده له حساب قبل كده. ادخل بيه.')
+      throw new AppError('ALREADY_EXISTS', 'Un compte existe déjà avec cette adresse e-mail. Connectez-vous.')
     }
     throw error
   }
@@ -109,13 +109,13 @@ export async function createAdmin(input: { name: string; email: string; password
 function checkNameAndEmail(input: { name: string; email: string }) {
   const name = input.name.trim()
   const email = normalizeEmail(input.email)
-  if (!name) throw new AppError('INVALID_REQUEST', 'اكتب الاسم.')
-  if (!isEmail(email)) throw new AppError('INVALID_REQUEST', 'الإيميل مش مكتوب صح.')
+  if (!name) throw new AppError('INVALID_REQUEST', 'Saisissez le nom.')
+  if (!isEmail(email)) throw new AppError('INVALID_REQUEST', 'L’adresse e-mail n’est pas valide.')
   return { name, email }
 }
 
 function wrongCredentials() {
-  return new AppError('INVALID_CREDENTIALS', 'الإيميل أو الباسورد غلط.')
+  return new AppError('INVALID_CREDENTIALS', 'Adresse e-mail ou mot de passe incorrect.')
 }
 
 async function openSession(userId: number, tx: Transaction) {

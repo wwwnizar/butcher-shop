@@ -18,8 +18,8 @@ beforeEach(async () => {
   await emptyDatabase()
   admin = await sessionFor(await addUser('owner@example.com', 'admin'))
   customer = await sessionFor(await addUser('customer@example.com', 'customer'))
-  angus = (await send('POST', '/categories', { name: 'أنجس', sortOrder: 1 })).body.category.id
-  mince = (await send('POST', '/variants', { name: 'مفروم', sortOrder: 1 })).body.variant.id
+  angus = (await send('POST', '/categories', { name: 'Angus', sortOrder: 1 })).body.category.id
+  mince = (await send('POST', '/variants', { name: 'Haché', sortOrder: 1 })).body.variant.id
 })
 
 after(async () => {
@@ -38,14 +38,14 @@ function assertError(answer: { status: number; body: any }, status: number, code
   assert.deepEqual([answer.status, answer.body?.error?.code], [status, code])
 }
 
-test('a new product is visible, has its price in piasters and starts without stock', async () => {
-  const { status, body } = await addMince({ description: '  طازة  ' })
+test('a new product is visible, has its price in cents and starts without stock', async () => {
+  const { status, body } = await addMince({ description: '  Très frais  ' })
   assert.equal(status, 201)
   const { category, variant, ...product } = body.product
-  assert.deepEqual([category.name, variant.name], ['أنجس', 'مفروم'])
+  assert.deepEqual([category.name, variant.name], ['Angus', 'Haché'])
   assert.deepEqual(
     [product.pricePerKgPiasters, product.stockGrams, product.isActive, product.description],
-    [40_000, 0, true, 'طازة'],
+    [40_000, 0, true, 'Très frais'],
   )
 })
 
@@ -62,23 +62,25 @@ test('the same combination cannot be added twice, even at the same moment', asyn
 })
 
 test('a name cannot be repeated by adding spaces', async () => {
-  for (const name of ['أنجس', '  أنجس ', '\tأنجس\n', '\u200fأنجس\u200b']) {
+  for (const name of ['Angus', '  Angus ', '\tAngus\n', '\u200fAngus\u200b']) {
     assertError(await send('POST', '/categories', { name, sortOrder: 0 }), 409, 'ALREADY_EXISTS')
   }
-  await send('POST', '/variants', { name: 'كباب حلة', sortOrder: 0 })
-  assertError(await send('POST', '/variants', { name: 'كباب   حلة', sortOrder: 0 }), 409, 'ALREADY_EXISTS')
+  await send('POST', '/variants', { name: 'À mijoter', sortOrder: 0 })
+  for (const name of ['À   mijoter', 'À mijoter'.normalize('NFD')]) {
+    assertError(await send('POST', '/variants', { name, sortOrder: 0 }), 409, 'ALREADY_EXISTS')
+  }
 })
 
 test('a name can be changed, but not to one that is taken or empty', async () => {
-  const wagyu = (await send('POST', '/categories', { name: 'واجيو', sortOrder: 0 })).body.category.id
+  const wagyu = (await send('POST', '/categories', { name: 'Wagyu', sortOrder: 0 })).body.category.id
   const rename = (id: number, name: string) => send('PUT', `/categories/${id}`, { name, sortOrder: 5 })
-  assertError(await rename(wagyu, 'أنجس'), 409, 'ALREADY_EXISTS')
+  assertError(await rename(wagyu, 'Angus'), 409, 'ALREADY_EXISTS')
   assertError(await rename(wagyu, '  '), 400, 'INVALID_REQUEST')
   assertError(await rename(wagyu, '\u200b'), 400, 'INVALID_REQUEST')
-  assertError(await rename(999_999, 'جديد'), 404, 'NOT_FOUND')
-  await rename(wagyu, 'واجيو ياباني')
+  assertError(await rename(999_999, 'Nouveau'), 404, 'NOT_FOUND')
+  await rename(wagyu, 'Wagyu japonais')
   const { categories } = (await send('GET', '/categories')).body
-  assert.deepEqual(categories.at(-1), { id: wagyu, name: 'واجيو ياباني', sortOrder: 5 })
+  assert.deepEqual(categories.at(-1), { id: wagyu, name: 'Wagyu japonais', sortOrder: 5 })
 })
 
 test('prices that make no sense are refused, for new and existing products', async () => {
@@ -94,7 +96,7 @@ test('a category or variant in use stays; an unused one can be deleted', async (
   await addMince()
   assertError(await send('DELETE', `/categories/${angus}`), 409, 'IN_USE')
   assertError(await send('DELETE', `/variants/${mince}`), 409, 'IN_USE')
-  const spare = (await send('POST', '/variants', { name: 'ستيك', sortOrder: 0 })).body.variant.id
+  const spare = (await send('POST', '/variants', { name: 'Steak', sortOrder: 0 })).body.variant.id
   assert.equal((await send('DELETE', `/variants/${spare}`)).status, 204)
   assertError(await send('DELETE', `/variants/${spare}`), 404, 'NOT_FOUND')
 })
@@ -109,9 +111,9 @@ test('a product is hidden and shown, and cannot be deleted', async () => {
 })
 
 test('changing one thing leaves the rest', async () => {
-  const { id } = (await addMince({ description: 'طازة' })).body.product
+  const { id } = (await addMince({ description: 'Très frais' })).body.product
   const { product } = (await send('PATCH', `/products/${id}`, { pricePerKgPiasters: 45_050 })).body
-  assert.deepEqual([product.pricePerKgPiasters, product.description, product.isActive], [45_050, 'طازة', true])
+  assert.deepEqual([product.pricePerKgPiasters, product.description, product.isActive], [45_050, 'Très frais', true])
   assertError(await send('PATCH', `/products/${id}`, {}), 400, 'INVALID_REQUEST')
 })
 
@@ -122,23 +124,23 @@ test('products and parts that do not exist are reported as such', async () => {
 })
 
 test('products come in the order of their category, then their variant', async () => {
-  const wagyu = (await send('POST', '/categories', { name: 'واجيو', sortOrder: 0 })).body.category.id
-  const steak = (await send('POST', '/variants', { name: 'ستيك', sortOrder: 0 })).body.variant.id
+  const wagyu = (await send('POST', '/categories', { name: 'Wagyu', sortOrder: 0 })).body.category.id
+  const steak = (await send('POST', '/variants', { name: 'Steak', sortOrder: 0 })).body.variant.id
   await addMince()
   await addMince({ variantId: steak })
   await addMince({ categoryId: wagyu })
   const { products } = (await send('GET', '/products')).body
   assert.deepEqual(
     products.map((p: any) => `${p.category.name} ${p.variant.name}`),
-    ['واجيو مفروم', 'أنجس ستيك', 'أنجس مفروم'],
+    ['Wagyu Haché', 'Angus Steak', 'Angus Haché'],
   )
 })
 
 test('changing a variant leaves the categories alone', async () => {
-  const variant = { name: 'مفروم ناعم', sortOrder: 3 }
+  const variant = { name: 'Haché fin', sortOrder: 3 }
   assert.equal((await send('PUT', `/variants/${mince}`, variant)).status, 200)
   assert.deepEqual((await send('GET', '/variants')).body.variants, [{ id: mince, ...variant }])
-  assert.equal((await send('GET', '/categories')).body.categories[0].name, 'أنجس')
+  assert.equal((await send('GET', '/categories')).body.categories[0].name, 'Angus')
 })
 
 test('visitors and customers are kept out', async () => {

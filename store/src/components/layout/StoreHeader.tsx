@@ -8,29 +8,29 @@ export function StoreHeader({ userName, cartCount }: Props) {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link to="/" className={styles.brand}>
-          كيلو وربع
+          Kilo et Quart
         </Link>
-        <nav aria-label="الموقع" className={styles.nav}>
+        <nav aria-label="Site" className={styles.nav}>
           {userName === null ? (
             <NavLink to="/login" className={styles.link}>
-              دخول
+              Connexion
             </NavLink>
           ) : (
             <NavLink to="/orders" className={styles.link}>
-              أوردراتي
+              Commandes
             </NavLink>
           )}
-          <NavLink to="/cart" className={`${styles.link} ${styles.cart}`} aria-label={`السلة، فيها ${cartCount}`}>
-            السلة
+          <NavLink to="/cart" className={`${styles.link} ${styles.cart}`} aria-label={`Panier, ${cartCount} article${cartCount > 1 ? 's' : ''}`}>
+            Panier
             {cartCount > 0 && <span className={styles.count}>{cartCount}</span>}
           </NavLink>
         </nav>
       </div>
       {userName !== null && (
         <Form method="post" action="/logout" className={styles.user}>
-          <span className={styles.name}>أهلًا {userName}</span>
+          <span className={styles.name}>Bonjour, {userName}</span>
           <button type="submit" className={styles.logout}>
-            خروج
+            Se déconnecter
           </button>
         </Form>
       )}

@@ -15,10 +15,10 @@ export function ErrorPage() {
   }
   return (
     <PageMessage isError>
-      <h1>في مشكلة</h1>
-      <p>{error instanceof ApiError ? error.message : 'حصلت حاجة غلط في الصفحة. جرب تاني.'}</p>
+      <h1>Un problème est survenu</h1>
+      <p>{error instanceof ApiError ? error.message : 'Une erreur s’est produite sur la page. Veuillez réessayer.'}</p>
       <Button isPending={state === 'loading'} onClick={() => void revalidate()}>
-        جرب تاني
+        Réessayer
       </Button>
     </PageMessage>
   )

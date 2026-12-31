@@ -27,7 +27,7 @@ export function getSessionToken(req: Request) {
 export const requireUser: RequestHandler = async (req, res, next) => {
   const token = getSessionToken(req)
   const user = token ? await findCurrentUser(token) : null
-  if (!user) throw new AppError('NOT_LOGGED_IN', 'سجل دخولك الأول.')
+  if (!user) throw new AppError('NOT_LOGGED_IN', 'Connectez-vous d’abord.')
   res.locals.user = user
   next()
 }
@@ -35,7 +35,7 @@ export const requireUser: RequestHandler = async (req, res, next) => {
 /** Goes after requireUser. */
 export const requireAdmin: RequestHandler = (_req, res, next) => {
   if (!currentUser(res).isAdmin) {
-    throw new AppError('NOT_ALLOWED', 'الحساب ده مالوش صلاحية على الأدمن.')
+    throw new AppError('NOT_ALLOWED', 'Ce compte n’a pas accès à l’administration.')
   }
   next()
 }
