@@ -11,7 +11,8 @@ export type PaymentSession = {
   orderId: number
 }
 
-type StripeSession = Awaited<ReturnType<Stripe['checkout']['sessions']['retrieve']>>
+// A webhook carries the session without the details of an HTTP answer.
+type StripeSession = Omit<Awaited<ReturnType<Stripe['checkout']['sessions']['retrieve']>>, 'lastResponse'>
 
 const client = () => new Stripe(process.env.STRIPE_SECRET_KEY ?? '')
 
@@ -19,7 +20,7 @@ function toSession(session: StripeSession): PaymentSession {
   return {
     id: session.id,
     url: session.url,
-    status: session.status ?? 'expired',
+    status: session.status === 'open' || session.status === 'complete' ? session.status : 'expired',
     isPaid: session.payment_status === 'paid',
     amountCents: session.amount_total ?? 0,
     orderId: Number(session.client_reference_id),
@@ -37,7 +38,7 @@ export const gateway = {
         mode: 'payment',
         locale: 'fr',
         // Cards, which includes Apple Pay and Google Pay.
-        payment_method_types: ['card'],
+        allowed_payment_method_types: ['card'],
         client_reference_id: String(order.id),
         line_items: [
           {
